@@ -1,0 +1,47 @@
+/*.zip
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+/auth.json
+
+# Installed dependencies
+/node_modules/
+/vendor/
+
+# Build output and generated routes
+/bootstrap/ssr/
+/public/build/
+/public/build-backup/
+/public/build.zip
+/public/hot
+/public/storage
+/resources/js/actions/
+/resources/js/routes/
+/resources/js/wayfinder/
+
+# Runtime files and database exports
+/storage/*.key
+/storage/pail/*
+!/storage/pail/.gitignore
+/database/exports/
+/db_impor_siap/
+/sitemap_output.html
+
+# Server files and nested checkout
+/.well-known/acme-challenge/
+/cgi-bin/
+/laravel/
+/.htacess.backup
+/public/.htaccess.backup
+
+# Local caches and editor files
+/.phpunit.cache/
+/.phpunit.result.cache
+/.idea/
+/.vscode/
+.DS_Store
+npm-debug.log*
+yarn-error.log*
