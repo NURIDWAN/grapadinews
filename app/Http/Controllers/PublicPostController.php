@@ -8,6 +8,8 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Post;
 use App\Services\UnsplashService;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -211,7 +213,7 @@ class PublicPostController extends Controller
                 'title' => $post->title,
                 'slug' => $post->slug,
                 'excerpt' => $post->excerpt,
-                'body' => $post->body,
+                'body' => $this->removeLinkNofollow($post->body),
                 'featured_image' => $this->resolvePostImage($post),
                 'meta_title' => $post->meta_title ?: $post->title,
                 'meta_description' => $post->meta_description ?: $post->excerpt,
@@ -245,6 +247,51 @@ class PublicPostController extends Controller
             'bottomBanners' => Banner::forSlot(BannerPosition::ArticleBottom),
             'sidebarBanners' => Banner::forSlot(BannerPosition::HomeSidebar),
         ]);
+    }
+
+    private function removeLinkNofollow(?string $html): ?string
+    {
+        if ($html === null || stripos($html, 'rel') === false) {
+            return $html;
+        }
+
+        $document = new DOMDocument;
+        $document->loadHTML(
+            '<!doctype html><html><head><meta charset="UTF-8"></head><body>'.$html.'</body></html>',
+            LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING,
+        );
+
+        $changed = false;
+
+        foreach ((new DOMXPath($document))->query('//body//a[@href and @rel]') as $link) {
+            $tokens = preg_split('/[ \t\n\r\f]+/', $link->getAttribute('rel'), -1, PREG_SPLIT_NO_EMPTY);
+            $kept = array_filter($tokens, fn (string $token) => strcasecmp($token, 'nofollow') !== 0);
+
+            if ($kept === $tokens) {
+                continue;
+            }
+
+            $changed = true;
+
+            if ($kept === []) {
+                $link->removeAttribute('rel');
+            } else {
+                $link->setAttribute('rel', implode(' ', $kept));
+            }
+        }
+
+        if (! $changed) {
+            return $html;
+        }
+
+        $body = $document->getElementsByTagName('body')->item(0);
+        $result = '';
+
+        foreach ($body->childNodes as $child) {
+            $result .= $document->saveHTML($child);
+        }
+
+        return $result;
     }
 
     /**

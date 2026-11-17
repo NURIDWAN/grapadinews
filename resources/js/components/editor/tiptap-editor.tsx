@@ -31,6 +31,7 @@ export default function TiptapEditor({
         extensions: [
             StarterKit.configure({
                 heading: false, // We use custom configuration
+                link: false,
             }),
             Heading.configure({
                 levels: [2, 3, 4],
@@ -40,6 +41,7 @@ export default function TiptapEditor({
                 openOnClick: false,
                 HTMLAttributes: {
                     class: 'text-primary underline underline-offset-4',
+                    rel: 'noopener noreferrer',
                 },
             }),
             Image.configure({
