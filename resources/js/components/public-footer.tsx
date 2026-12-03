@@ -145,6 +145,14 @@ export default function PublicFooter() {
                                         Kerjasama
                                     </Link>
                                 </li>
+                                <li>
+                                    <Link
+                                        href="/community"
+                                        className="text-sm text-gray-400 transition-colors hover:text-amber-400"
+                                    >
+                                        Grapadi Circle
+                                    </Link>
+                                </li>
                             </ul>
                         </div>
 

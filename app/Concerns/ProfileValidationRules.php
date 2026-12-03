@@ -18,6 +18,9 @@ trait ProfileValidationRules
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
             'bio' => ['nullable', 'string', 'max:500'],
+            'job_title' => ['nullable', 'string', 'max:120'],
+            'company' => ['nullable', 'string', 'max:120'],
+            'city' => ['nullable', 'string', 'max:100'],
             'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
         ];
     }

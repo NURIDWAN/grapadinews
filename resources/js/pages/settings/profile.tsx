@@ -1,6 +1,6 @@
 import { Transition } from '@headlessui/react';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
-import { Camera } from 'lucide-react';
+import { Camera, CreditCard } from 'lucide-react';
 import { useRef, useState } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
@@ -189,6 +189,39 @@ export default function Profile({
                                     />
                                 </div>
 
+                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="job_title">Jabatan / Profesi</Label>
+                                        <Input
+                                            id="job_title"
+                                            name="job_title"
+                                            defaultValue={auth.user.job_title || ''}
+                                            placeholder="Founder"
+                                        />
+                                        <InputError message={errors.job_title} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="company">Perusahaan</Label>
+                                        <Input
+                                            id="company"
+                                            name="company"
+                                            defaultValue={auth.user.company || ''}
+                                            placeholder="Grapadi International"
+                                        />
+                                        <InputError message={errors.company} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="city">Kota</Label>
+                                        <Input
+                                            id="city"
+                                            name="city"
+                                            defaultValue={auth.user.city || ''}
+                                            placeholder="Jakarta"
+                                        />
+                                        <InputError message={errors.city} />
+                                    </div>
+                                </div>
+
                                 {mustVerifyEmail &&
                                     auth.user.email_verified_at === null && (
                                         <div>
@@ -239,6 +272,32 @@ export default function Profile({
                             </>
                         )}
                     </Form>
+                </div>
+
+                <div className="rounded-lg border bg-card p-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2 text-sm font-semibold">
+                                <CreditCard className="h-4 w-4 text-amber-500" />
+                                KTA Digital Grapadi Circle
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                Nomor Anggota:{' '}
+                                <span className="font-mono font-semibold text-foreground">
+                                    {auth.user.member_number || 'Belum dibuat'}
+                                </span>{' '}
+                                · Tier:{' '}
+                                <span className="font-semibold uppercase text-amber-500">
+                                    {auth.user.membership_tier || 'free'}
+                                </span>
+                            </p>
+                        </div>
+                        <Link href="/kta">
+                            <Button type="button" size="sm" className="bg-amber-600 text-white hover:bg-amber-700">
+                                Lihat &amp; Unduh KTA
+                            </Button>
+                        </Link>
+                    </div>
                 </div>
 
                 <DeleteUser />

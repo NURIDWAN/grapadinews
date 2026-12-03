@@ -23,7 +23,9 @@ test('reserved slugs list includes all route-conflicting paths', function () {
     $reservedSlugs = Post::getReservedSlugs();
 
     expect($reservedSlugs)->toContain('admin');
+    expect($reservedSlugs)->toContain('community');
     expect($reservedSlugs)->toContain('dashboard');
+    expect($reservedSlugs)->toContain('kta');
     expect($reservedSlugs)->toContain('search');
     expect($reservedSlugs)->toContain('category');
     expect($reservedSlugs)->toContain('posts');

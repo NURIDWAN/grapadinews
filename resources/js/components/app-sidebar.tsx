@@ -1,14 +1,21 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Award,
+    Calendar,
+    CreditCard,
+    Crown,
     FileText,
     Folder,
     Gift,
     Image,
+    Layers,
     LayoutGrid,
+    MessageSquare,
     Newspaper,
     Settings,
     Shield,
     Tag,
+    UserCheck,
     Users,
 } from 'lucide-react';
 import { NavFooter } from '@/components/nav-footer';
@@ -42,6 +49,16 @@ const mainNavItems: NavItem[] = [
         title: 'Redeem Points',
         href: '/redemptions',
         icon: Gift,
+    },
+    {
+        title: 'KTA Digital',
+        href: '/kta',
+        icon: CreditCard,
+    },
+    {
+        title: 'Member & Upgrade',
+        href: '/dashboard/membership',
+        icon: Crown,
     },
 ];
 
@@ -90,6 +107,31 @@ const adminNavItems: NavItem[] = [
         title: 'Web Settings',
         href: '/admin/settings/web',
         icon: Settings,
+    },
+    {
+        title: 'Community Members',
+        href: '/admin/community/members',
+        icon: UserCheck,
+    },
+    {
+        title: 'Upgrade Membership',
+        href: '/admin/community/upgrades',
+        icon: Award,
+    },
+    {
+        title: 'Community Groups',
+        href: '/admin/community/groups',
+        icon: Layers,
+    },
+    {
+        title: 'Community Events',
+        href: '/admin/community/events',
+        icon: Calendar,
+    },
+    {
+        title: 'Community Posts',
+        href: '/admin/community/posts',
+        icon: MessageSquare,
     },
 ];
 

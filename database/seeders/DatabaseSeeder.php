@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             SettingsSeeder::class,
             RedemptionItemSeeder::class,
+            CommunitySeeder::class,
         ]);
 
         $admin = User::factory()->create([

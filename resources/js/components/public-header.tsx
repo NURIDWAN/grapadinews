@@ -297,6 +297,15 @@ export default function PublicHeader() {
                                                 {cat.name}
                                             </Link>
                                         ))}
+                                        <Link
+                                            href="/community"
+                                            className="block rounded-md px-3 py-2 text-sm font-medium text-amber-400 hover:bg-white/10"
+                                            onClick={() =>
+                                                setIsMobileMenuOpen(false)
+                                            }
+                                        >
+                                            Community
+                                        </Link>
                                     </nav>
                                     <div className="border-t border-gray-800 p-4">
                                         {auth.user ? (
@@ -378,6 +387,13 @@ export default function PublicHeader() {
                                 {cat.name}
                             </Link>
                         ))}
+                        <Link
+                            href="/community"
+                            prefetch
+                            className="rounded-md px-3 py-1.5 text-sm font-semibold text-amber-400 transition-colors hover:text-amber-300"
+                        >
+                            Community
+                        </Link>
                     </nav>
 
                     {/* Right: Search + Auth */}
@@ -450,6 +466,13 @@ export default function PublicHeader() {
                                 {cat.name}
                             </Link>
                         ))}
+                        <Link
+                            href="/community"
+                            prefetch
+                            className="shrink-0 rounded-full bg-amber-600/20 px-3 py-1 text-xs font-semibold text-amber-400"
+                        >
+                            Community
+                        </Link>
                     </div>
                 </div>
             </header>

@@ -1,7 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminBannerController;
+use App\Http\Controllers\Admin\AdminCommunityEventController;
+use App\Http\Controllers\Admin\AdminCommunityGroupController;
+use App\Http\Controllers\Admin\AdminCommunityMemberController;
+use App\Http\Controllers\Admin\AdminCommunityPostController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminMembershipUpgradeController;
 use App\Http\Controllers\Admin\AdminPostController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\PointSettingController;
@@ -13,6 +18,14 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WebSettingController;
 use App\Http\Controllers\BannerClickController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\Community\CommunityEventController;
+use App\Http\Controllers\Community\CommunityFeedController;
+use App\Http\Controllers\Community\CommunityGroupController;
+use App\Http\Controllers\Community\CommunityPostController;
+use App\Http\Controllers\Community\CommunityPostInteractionController;
+use App\Http\Controllers\Community\KtaController;
+use App\Http\Controllers\Community\MemberDirectoryController;
+use App\Http\Controllers\Community\MembershipController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\MediaController;
@@ -47,6 +60,36 @@ Route::get('/tentang-kami', fn () => \Inertia\Inertia::render('public/about'))->
 Route::get('/disclaimer', fn () => \Inertia\Inertia::render('public/disclaimer'))->name('disclaimer');
 Route::get('/kerjasama', fn () => \Inertia\Inertia::render('public/partnership'))->name('partnership');
 
+// Community (Grapadi Circle) & Digital KTA
+Route::prefix('community')->name('community.')->group(function () {
+    Route::get('/', [CommunityFeedController::class, 'index'])->name('index');
+    Route::get('/members', [MemberDirectoryController::class, 'index'])->name('members.index');
+    Route::get('/members/{user}', [MemberDirectoryController::class, 'show'])->name('members.show');
+    Route::get('/groups', [CommunityGroupController::class, 'index'])->name('groups.index');
+    Route::get('/groups/{group:slug}', [CommunityGroupController::class, 'show'])->name('groups.show');
+    Route::get('/events', [CommunityEventController::class, 'index'])->name('events.index');
+    Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
+
+    Route::middleware(['auth'])->group(function () {
+        Route::post('/membership/upgrade', [MembershipController::class, 'store'])->name('membership.upgrade');
+        Route::post('/posts', [CommunityPostController::class, 'store'])->name('posts.store');
+        Route::delete('/posts/{communityPost}', [CommunityPostController::class, 'destroy'])->name('posts.destroy');
+        Route::post('/posts/{communityPost}/like', [CommunityPostInteractionController::class, 'toggleLike'])->name('posts.like');
+        Route::post('/posts/{communityPost}/save', [CommunityPostInteractionController::class, 'toggleSave'])->name('posts.save');
+        Route::post('/posts/{communityPost}/comments', [CommunityPostInteractionController::class, 'storeComment'])->name('posts.comments.store');
+        Route::delete('/comments/{comment}', [CommunityPostInteractionController::class, 'destroyComment'])->name('comments.destroy');
+        Route::post('/members/{user}/follow', [MemberDirectoryController::class, 'toggleFollow'])->name('members.follow');
+        Route::post('/groups/{group:slug}/join', [CommunityGroupController::class, 'toggleJoin'])->name('groups.join');
+        Route::post('/events/{event:slug}/rsvp', [CommunityEventController::class, 'toggleRsvp'])->name('events.rsvp');
+    });
+});
+
+Route::get('/kta/verify/{memberNumber}', [KtaController::class, 'verify'])->name('kta.verify');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/kta', [KtaController::class, 'show'])->name('kta.show');
+    Route::post('/kta', [KtaController::class, 'update'])->name('kta.update');
+});
+
 // Legacy redirect: /article/{slug} -> /{slug} (301 for SEO)
 Route::get('/article/{slug}', fn (string $slug) => redirect("/{$slug}", 301));
 
@@ -62,6 +105,7 @@ Route::get('dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('dashboard/membership', [MembershipController::class, 'dashboard'])->name('dashboard.membership');
     Route::post('media/upload', [MediaController::class, 'store'])->name('media.upload');
     Route::resource('posts', PostController::class);
 
@@ -125,6 +169,21 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::get('redemption-requests', [RedemptionRequestController::class, 'index'])->name('redemption-requests.index');
         Route::get('redemption-requests/{redemptionRequest}', [RedemptionRequestController::class, 'show'])->name('redemption-requests.show');
         Route::patch('redemption-requests/{redemptionRequest}/status', [RedemptionRequestController::class, 'updateStatus'])->name('redemption-requests.update-status');
+
+        // Community management
+        Route::prefix('community')->name('community.')->group(function () {
+            Route::get('members', [AdminCommunityMemberController::class, 'index'])->name('members.index');
+            Route::patch('members/{user}', [AdminCommunityMemberController::class, 'update'])->name('members.update');
+            Route::get('upgrades', [AdminMembershipUpgradeController::class, 'index'])->name('upgrades.index');
+            Route::patch('upgrades/{membershipUpgrade}/approve', [AdminMembershipUpgradeController::class, 'approve'])->name('upgrades.approve');
+            Route::patch('upgrades/{membershipUpgrade}/reject', [AdminMembershipUpgradeController::class, 'reject'])->name('upgrades.reject');
+            Route::resource('groups', AdminCommunityGroupController::class)->except(['show']);
+            Route::resource('events', AdminCommunityEventController::class)->except(['show']);
+            Route::get('posts', [AdminCommunityPostController::class, 'index'])->name('posts.index');
+            Route::patch('posts/{communityPost}/pin', [AdminCommunityPostController::class, 'togglePin'])->name('posts.pin');
+            Route::patch('posts/{communityPost}/hide', [AdminCommunityPostController::class, 'toggleHidden'])->name('posts.hide');
+            Route::delete('posts/{communityPost}', [AdminCommunityPostController::class, 'destroy'])->name('posts.destroy');
+        });
     });
 
 require __DIR__.'/settings.php';

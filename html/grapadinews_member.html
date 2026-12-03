@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grapadi Circle — Member Community</title>
+<style>
+:root{--bg:#080b10;--panel:#111720;--panel2:#151e29;--line:#26313e;--text:#f2f5f8;--muted:#8e9baa;--orange:#ff8a00;--green:#19c78a;--blue:#4389ed;--radius:13px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{width:min(1240px,calc(100% - 32px));margin:auto}
+.top{height:66px;background:#0b1017;border-bottom:1px solid #202a35;position:sticky;top:0;z-index:10}.top .inner{height:100%;display:flex;align-items:center;gap:28px}.brand{display:flex;align-items:center;gap:9px;font-weight:850;white-space:nowrap}.logo{width:31px;height:31px;border-radius:8px;background:linear-gradient(135deg,#ff9a16,#ff6b00);display:grid;place-items:center;color:#15191e;font-weight:950;font-size:17px}.brand small{display:block;color:#8995a3;font-size:8px;letter-spacing:1.4px}.nav{display:flex;gap:19px;flex:1}.nav a{font-size:12px;color:#aeb8c5;font-weight:700}.nav a.active,.nav a:hover{color:#fff}.nav a.active:after{content:"";display:block;height:2px;background:var(--orange);margin-top:8px}.rightnav{display:flex;align-items:center;gap:12px}.search{width:190px;background:#121a24;border:1px solid #2a3542;border-radius:8px;padding:9px 11px;color:#eaf0f6;font-size:11px}.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#a6b9c9,#384958);border:2px solid #394654}
+.subnav{background:#0d131b;border-bottom:1px solid #202a35}.subnav .inner{display:flex;gap:19px;padding:12px 0;align-items:center;overflow:auto}.subnav a{font-size:11px;color:#93a0ae;white-space:nowrap}.subnav a:first-child{color:var(--orange);font-weight:850}
+main{padding:25px 0 45px}.grid{display:grid;grid-template-columns:240px minmax(0,1fr) 280px;gap:17px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}.pad{padding:16px}.profile-cover{height:78px;background:linear-gradient(125deg,#2a3b4e,#111923 60%,#4b2c12);position:relative}.profile-cover:after{content:"";position:absolute;width:120px;height:120px;border:1px solid #ff9a1630;border-radius:50%;right:-10px;top:-35px;box-shadow:0 0 0 18px #ff9a1608,0 0 0 36px #ff9a1605}.profile-main{padding:0 15px 16px}.profile-avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#b4c2cd,#344756);border:4px solid var(--panel);margin-top:-30px;position:relative}.profile-main h2{font-size:15px;margin:8px 0 2px}.role{font-size:10px;color:var(--muted)}.profile-main p{font-size:10px;color:#a7b2bf;margin:10px 0}.stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #26313d;padding-top:12px;margin-top:12px}.stats b{display:block;font-size:15px}.stats span{font-size:9px;color:var(--muted)}.side-links{padding:10px}.side-links a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;color:#aab6c4;font-size:11px;font-weight:650}.side-links a:hover,.side-links a.selected{background:#1a2531;color:#fff}.side-links a.selected{border-left:2px solid var(--orange)}.side-links i{font-style:normal;color:var(--orange);width:18px;text-align:center}
+.side-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.side-title h3{font-size:12px;margin:0}.side-title a{font-size:10px;color:var(--orange);font-weight:800}
+.welcome{padding:19px;background:radial-gradient(circle at 100% 0,#3b260f 0,transparent 43%),#141b24;border:1px solid #49321d;border-radius:var(--radius);margin-bottom:14px;position:relative;overflow:hidden}.welcome .eyebrow{color:#ffad49;font-size:9px;font-weight:900;letter-spacing:1.1px}.welcome h1{font-size:23px;line-height:1.18;letter-spacing:-.6px;margin:7px 0}.welcome p{font-size:11px;color:#b3bec9;margin:0;max-width:520px}.welcome .welcome-cta{display:flex;gap:8px;margin-top:14px}.btn{border:1px solid #354352;border-radius:7px;background:#18222d;color:#eaf0f5;padding:9px 12px;font-size:10px;font-weight:850}.btn.orange{background:var(--orange);border-color:var(--orange);color:#161b20}.welcome .orbit{position:absolute;right:15px;bottom:-70px;width:180px;height:180px;border:1px solid #ff8a0030;border-radius:50%;box-shadow:0 0 0 20px #ff8a0008,0 0 0 40px #ff8a0005;pointer-events:none}
+.composer{padding:14px;margin-bottom:14px}.compose-top{display:flex;gap:10px;align-items:center}.mini-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#9aaebe,#364755);flex:none}.fake-input{flex:1;text-align:left;border:1px solid #2a3542;background:#0d131b;color:#8e9baa;border-radius:9px;padding:11px 13px;font-size:11px}.compose-actions{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid #26313d;margin-top:12px;padding-top:11px}.compose-actions button{background:transparent;border:0;color:#aab6c4;font-size:10px;font-weight:750;padding:5px 7px}.compose-actions button span{color:var(--orange);margin-right:5px}
+.feed-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 11px}.feed-head h2{font-size:14px;margin:0}.feed-head select{background:#111720;color:#cbd4de;border:1px solid #293541;border-radius:7px;padding:7px;font-size:10px}
+.post{padding:16px;margin-bottom:12px}.post-head{display:flex;gap:10px;align-items:center}.post-author{flex:1}.post-author b{display:block;font-size:11px}.post-author small{display:block;font-size:9px;color:var(--muted)}.post-menu{border:0;background:none;color:#8996a5;font-size:18px}.post p{font-size:12px;color:#c1cbd5;margin:13px 0;line-height:1.65}.post p strong{color:#f1f5f8}.post-image{height:185px;border-radius:9px;background:linear-gradient(140deg,#2a3948,#101720 60%,#4b341d);margin:12px 0;position:relative;overflow:hidden}.post-image:after{content:"";position:absolute;inset:28px;background:linear-gradient(130deg,#d2d1c7,#667481);opacity:.28;clip-path:polygon(0 20%,52% 0,100% 35%,52% 100%,12% 72%)}.post-tags{display:flex;gap:6px;flex-wrap:wrap}.post-tags span{font-size:9px;color:#f0a34a;background:#2c2116;border-radius:5px;padding:4px 7px}.post-foot{display:flex;gap:15px;border-top:1px solid #26313d;padding-top:11px;margin-top:12px}.post-foot button{border:0;background:none;color:#9aa7b5;font-size:10px;padding:0}.post-foot button:hover{color:var(--orange)}.post-foot .spacer{flex:1}.commentbox{display:none;margin-top:12px}.commentbox.open{display:flex;gap:8px}.commentbox input{flex:1;background:#0d131b;border:1px solid #293541;border-radius:7px;padding:9px;color:white;font-size:11px}.commentbox button{background:var(--orange);border:0;border-radius:7px;padding:8px 11px;font-size:10px;font-weight:850}
+.right-panel{padding:15px;margin-bottom:14px}.member-row{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #26313d}.member-row:last-child{border:0}.member-row .mini-avatar{width:31px;height:31px}.member-row b{display:block;font-size:10px}.member-row small{display:block;color:var(--muted);font-size:9px}.follow{margin-left:auto;border:1px solid #344252;background:#18232e;color:#ffad49;border-radius:6px;padding:6px 8px;font-size:9px;font-weight:850}.opportunity{padding:11px 0;border-bottom:1px solid #26313d}.opportunity:last-child{border:0}.opportunity .category{font-size:8px;color:var(--orange);font-weight:900}.opportunity h4{font-size:11px;line-height:1.35;margin:5px 0}.opportunity p{font-size:9px;color:var(--muted);margin:0}
+.event{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #26313d}.event:last-child{border:0}.datebox{width:38px;height:43px;border-radius:7px;background:#202b37;text-align:center;padding:5px;flex:none}.datebox b{display:block;color:var(--orange);font-size:15px;line-height:1}.datebox small{font-size:8px;color:#c0cbd6}.event h4{font-size:10px;margin:2px 0}.event p{font-size:9px;color:var(--muted);margin:0}
+.notice{padding:13px;border:1px dashed #354352;border-radius:10px;color:#8492a1;font-size:10px;text-align:center}
+footer{border-top:1px solid #202a35;background:#0b1119;padding:26px 0;color:#8592a1;font-size:10px}footer .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:1050px){.grid{grid-template-columns:210px minmax(0,1fr)}.rightcol{grid-column:2;display:grid;grid-template-columns:1fr 1fr}.rightcol .panel:last-child{grid-column:1/-1}.search{width:140px}.nav{gap:13px}}
+@media(max-width:700px){.wrap{width:calc(100% - 22px)}.top{position:relative;height:auto}.top .inner{padding:11px 0;flex-wrap:wrap;gap:12px}.nav{order:3;flex-basis:100%;overflow:auto;padding:3px 0}.nav a{white-space:nowrap;font-size:11px}.search{display:none}.rightnav{margin-left:auto}.subnav .inner{gap:15px}.grid{grid-template-columns:1fr;gap:13px}.leftcol{display:none}.rightcol{grid-column:auto;display:flex}.rightcol .panel:last-child{grid-column:auto}.welcome h1{font-size:21px}.welcome .orbit{right:-70px}.post{padding:13px}.post-image{height:145px}.right-panel{margin-bottom:0}.market-card{display:none}.feed-head{margin-top:14px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap inner">
+  <a class="brand" href="#"><span class="logo">G</span><span>GrapadiNews<small>GRAPADI CIRCLE</small></span></a>
+  <nav class="nav"><a href="#">Home</a><a class="active" href="#feed">Community</a><a href="#members">Members</a><a href="#opportunities">Business Opportunities</a><a href="#events">Events</a></nav>
+  <div class="rightnav"><input class="search" placeholder="Cari diskusi, member..." aria-label="Cari"><button class="login">Andika ▾</button><div class="avatar" title="Profil member"></div></div>
+ </div>
+</header>
+<div class="subnav"><div class="wrap inner"><a href="#feed">● Community Feed</a><a href="#opportunities">Peluang Bisnis</a><a href="#members">Direktori Member</a><a href="#events">Agenda</a><a href="#groups">Grup Diskusi</a></div></div>
+<main class="wrap">
+ <div class="grid">
+  <aside class="leftcol">
+   <section class="panel">
+    <div class="profile-cover"></div>
+    <div class="profile-main"><div class="profile-avatar"></div><h2>Andika Pujangkoro</h2><div class="role">Founder · Grapadi International</div><p>Business, Investment & Property Advisory</p><div class="stats"><div><b>128</b><span>Connections</span></div><div><b>12</b><span>Posts</span></div></div></div>
+   </section>
+   <section class="panel side-links" style="margin-top:12px">
+    <a class="selected" href="#feed"><i>◈</i> My Feed</a><a href="#members"><i>♙</i> My Network</a><a href="#opportunities"><i>↗</i> Business Opportunities</a><a href="#events"><i>▦</i> Events & Webinar</a><a href="#groups"><i>◎</i> Groups</a><a href="#saved"><i>☆</i> Saved Posts</a><a href="#settings"><i>⚙</i> Account Settings</a>
+   </section>
+   <section class="panel pad" style="margin-top:12px"><div class="side-title"><h3>Membership</h3><a href="#upgrade">Upgrade</a></div><span class="tag">FREE MEMBER</span><p style="color:var(--muted);font-size:10px;margin-bottom:0">Lengkapi profil untuk meningkatkan visibilitas dan peluang networking.</p></section>
+  </aside>
+  <section class="centercol">
+   <div class="welcome"><span class="eyebrow">WELCOME TO GRAPADI CIRCLE</span><h1>Good business grows<br>through good connections.</h1><p>Ruang komunitas untuk pengusaha, investor, dan profesional berbagi insight, membangun relasi, serta menemukan peluang kolaborasi.</p><div class="welcome-cta"><a class="btn orange" href="#feed">Jelajahi komunitas</a><a class="btn" href="#members">Temukan member</a></div><div class="orbit"></div></div>
+   <section class="panel composer">
+    <div class="compose-top"><div class="mini-avatar"></div><button class="fake-input" id="openComposer">Bagikan insight atau peluang bisnis kepada komunitas...</button></div>
+    <div class="compose-actions"><button onclick="focusComposer()"><span>✎</span> Tulis posting</button><button onclick="focusComposer()"><span>▧</span> Foto / dokumen</button><button onclick="focusComposer()"><span>↗</span> Peluang bisnis</button><button onclick="focusComposer()"><span>▦</span> Event</button></div>
+    <div id="composer" class="commentbox"><input id="newPost" placeholder="Apa yang ingin Anda bagikan?"><button onclick="publishPost()">Post</button></div>
+   </section>
+   <div class="feed-head" id="feed"><h2>Community Feed</h2><select aria-label="Urutkan feed"><option>Terbaru</option><option>Populer</option><option>Diikuti</option></select></div>
+   <article class="panel post">
+    <div class="post-head"><div class="mini-avatar"></div><div class="post-author"><b>Andika Pujangkoro <span style="color:var(--orange)">✓</span></b><small>Founder Grapadi International · 2 jam lalu</small></div><button class="post-menu">···</button></div>
+    <p>Dalam bisnis, <strong>network bukan sekadar banyak kenalan.</strong> Yang lebih penting adalah kualitas hubungan, kepercayaan, dan kemampuan menciptakan nilai bersama.</p><p>Menurut saya, kolaborasi yang baik selalu dimulai dari memahami kebutuhan masing-masing pihak. Bukan langsung menawarkan produk atau meminta sesuatu.</p>
+    <div class="post-tags"><span>#BusinessInsight</span><span>#Networking</span><span>#GrapadiCircle</span></div>
+    <div class="post-foot"><button onclick="react(this)">♡ <span>24</span> Like</button><button onclick="toggleComment(this)">▢ 8 Komentar</button><span class="spacer"></span><button>↗ Bagikan</button></div><div class="commentbox"><input placeholder="Tulis komentar..."><button onclick="addComment(this)">Kirim</button></div>
+   </article>
+   <article class="panel post">
+    <div class="post-head"><div class="mini-avatar" style="background:linear-gradient(135deg,#d1b18a,#62452f)"></div><div class="post-author"><b>Rizky Pratama</b><small>Business Owner · 4 jam lalu</small></div><button class="post-menu">···</button></div>
+    <p>Teman-teman, sedang mencari <strong>mitra distribusi produk FMCG</strong> untuk area Jabodetabek. Terbuka untuk diskusi dengan distributor atau partner yang punya jaringan retail.</p>
+    <div class="post-image"></div><div class="post-tags"><span>#BusinessOpportunity</span><span>#FMCG</span><span>#Partnership</span></div>
+    <div class="post-foot"><button onclick="react(this)">♡ <span>17</span> Like</button><button onclick="toggleComment(this)">▢ 5 Komentar</button><span class="spacer"></span><button>↗ Bagikan</button></div><div class="commentbox"><input placeholder="Tulis komentar..."><button onclick="addComment(this)">Kirim</button></div>
+   </article>
+   <article class="panel post">
+    <div class="post-head"><div class="mini-avatar" style="background:linear-gradient(135deg,#b7a4d2,#514064)"></div><div class="post-author"><b>Sarah Amelia</b><small>Investment Analyst · Kemarin</small></div><button class="post-menu">···</button></div>
+    <p>Sharing sedikit insight: saat mengevaluasi properti, jangan berhenti di harga per meter. Perhatikan juga <strong>aksesibilitas, demand aktual, cash flow, dan exit strategy.</strong></p><div class="post-tags"><span>#PropertyInvestment</span><span>#InvestmentInsight</span></div>
+    <div class="post-foot"><button onclick="react(this)">♡ <span>31</span> Like</button><button onclick="toggleComment(this)">▢ 12 Komentar</button><span class="spacer"></span><button>↗ Bagikan</button></div><div class="commentbox"><input placeholder="Tulis komentar..."><button onclick="addComment(this)">Kirim</button></div>
+   </article>
+   <div class="notice">Anda sudah melihat posting terbaru. <a href="#feed" style="color:var(--orange)">Muat posting lainnya →</a></div>
+  </section>
+  <aside class="rightcol">
+   <section class="panel right-panel" id="members"><div class="side-title"><h3>People to Connect</h3><a href="#">Lihat semua</a></div>
+    <div class="member-row"><div class="mini-avatar"></div><div><b>Rizky Pratama</b><small>FMCG Business Owner</small></div><button class="follow" onclick="follow(this)">+ Follow</button></div>
+    <div class="member-row"><div class="mini-avatar" style="background:linear-gradient(135deg,#d1b18a,#62452f)"></div><div><b>Sarah Amelia</b><small>Investment Analyst</small></div><button class="follow" onclick="follow(this)">+ Follow</button></div>
+    <div class="member-row"><div class="mini-avatar" style="background:linear-gradient(135deg,#b7a4d2,#514064)"></div><div><b>Fajar Nugraha</b><small>Property Consultant</small></div><button class="follow" onclick="follow(this)">+ Follow</button></div>
+   </section>
+   <section class="panel right-panel" id="opportunities"><div class="side-title"><h3>Business Opportunities</h3><a href="#">Explore ↗</a></div>
+    <div class="opportunity"><span class="category">PARTNERSHIP</span><h4>Mitra distribusi produk FMCG — Jabodetabek</h4><p>Diposting oleh Rizky · 2 jam lalu</p></div>
+    <div class="opportunity"><span class="category">PROPERTY</span><h4>Kolaborasi pemasaran aset komersial</h4><p>Diposting oleh Member · 1 hari lalu</p></div>
+    <div class="opportunity"><span class="category">INVESTMENT</span><h4>Diskusi peluang investasi sektor riil</h4><p>Diskusi terbuka · 2 hari lalu</p></div>
+   </section>
+   <section class="panel right-panel" id="events"><div class="side-title"><h3>Upcoming Events</h3><a href="#">Calendar</a></div>
+    <div class="event"><div class="datebox"><b>28</b><small>NOV</small></div><div><h4>Business Networking Night</h4><p>Online · 19.30 WIB</p></div></div>
+    <div class="event"><div class="datebox"><b>04</b><small>DES</small></div><div><h4>Property Investment Clinic</h4><p>Webinar · 15.00 WIB</p></div></div>
+    <div class="event"><div class="datebox"><b>12</b><small>DES</small></div><div><h4>Founder Roundtable</h4><p>Online · 10.00 WIB</p></div></div>
+   </section>
+   <section class="panel right-panel" id="groups"><div class="side-title"><h3>Popular Groups</h3><a href="#">All groups</a></div>
+    <div class="member-row"><div class="mini-avatar" style="border-radius:8px;background:#2b3b4c">B</div><div><b>Business Growth</b><small>1.2K members</small></div><button class="follow" onclick="follow(this)">Join</button></div>
+    <div class="member-row"><div class="mini-avatar" style="border-radius:8px;background:#473523">P</div><div><b>Property & Investment</b><small>840 members</small></div><button class="follow" onclick="follow(this)">Join</button></div>
+   </section>
+   <div class="notice">Community Guidelines · Privacy · Help Center</div>
+  </aside>
+ </div>
+</main>
+<footer><div class="wrap foot"><span>© 2026 Grapadi Circle · A GrapadiNews community</span><span>Business · Investment · Property · Strategy</span></div></footer>
+<script>
+function focusComposer(){const c=document.getElementById('composer');c.classList.add('open');document.getElementById('newPost').focus()}
+document.getElementById('openComposer').addEventListener('click',focusComposer);
+function publishPost(){const input=document.getElementById('newPost');const text=input.value.trim();if(!text)return;const post=document.createElement('article');post.className='panel post';post.innerHTML='<div class="post-head"><div class="mini-avatar"></div><div class="post-author"><b>Andika Pujangkoro</b><small>Baru saja</small></div></div><p></p><div class="post-foot"><button onclick="react(this)">♡ <span>0</span> Like</button><button onclick="toggleComment(this)">▢ Komentar</button></div><div class="commentbox"><input placeholder="Tulis komentar..."><button onclick="addComment(this)">Kirim</button></div>';post.querySelector('p').textContent=text;document.querySelector('.feed-head').after(post);input.value='';document.getElementById('composer').classList.remove('open')}
+function react(btn){const span=btn.querySelector('span');let n=Number(span.textContent)||0;if(btn.dataset.liked==='1'){n--;btn.dataset.liked='0';btn.style.color=''}else{n++;btn.dataset.liked='1';btn.style.color='var(--orange)'}span.textContent=n}
+function toggleComment(btn){const box=btn.closest('.post').querySelector('.commentbox');box.classList.toggle('open');if(box.classList.contains('open'))box.querySelector('input').focus()}
+function addComment(btn){const input=btn.previousElementSibling;if(!input.value.trim())return;const note=document.createElement('p');note.style.cssText='font-size:11px;color:#c1cbd5;margin:8px 0';note.textContent='Andika: '+input.value.trim();btn.closest('.post').appendChild(note);input.value=''}
+function follow(btn){btn.textContent=btn.textContent.includes('Follow')?'✓ Following':btn.textContent==='Join'?'Joined':'Join';btn.style.color=btn.textContent==='Joined'||btn.textContent==='✓ Following'?'var(--green)':''}
+</script>
+</body>
+</html>

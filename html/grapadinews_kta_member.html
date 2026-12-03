@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTA Digital — Grapadi Circle</title>
+<style>
+:root{--bg:#080b10;--panel:#111720;--line:#26313e;--text:#f2f5f8;--muted:#8e9baa;--orange:#ff8a00;--green:#19c78a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#18212c 0,transparent 45%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1100px,calc(100% - 28px));margin:auto}
+header{border-bottom:1px solid #202a35;background:#0b1017}.head{height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:9px;font-weight:850}.mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#ff9a16,#ff6b00);display:grid;place-items:center;color:#171b20;font-weight:950;font-size:18px}.brand small{display:block;font-size:8px;color:#8d98a5;letter-spacing:1.3px}.head nav{display:flex;gap:20px;color:#aeb8c5;font-size:11px;font-weight:700}.head nav a.active{color:var(--orange)}
+main{padding:30px 0 50px}.intro{margin-bottom:22px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.4px;color:var(--orange)}h1{font-size:clamp(25px,4vw,36px);line-height:1.15;letter-spacing:-1px;margin:8px 0}.intro p{color:#aab5c1;max-width:670px;font-size:13px;margin:0}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px}.panel h2{font-size:15px;margin:0 0 15px}.field{margin-bottom:13px}.field label{display:block;font-size:10px;font-weight:800;color:#aab5c1;margin-bottom:6px}.field input,.field select{width:100%;background:#0b1118;border:1px solid #2b3744;border-radius:8px;padding:11px 12px;color:#eef3f8;outline:none;font-size:12px}.field input:focus,.field select:focus{border-color:var(--orange)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.btn{border:1px solid #354352;background:#19232e;color:#eaf0f6;padding:10px 13px;border-radius:8px;font-size:11px;font-weight:850}.btn.primary{background:var(--orange);border-color:var(--orange);color:#171b20}.hint{font-size:10px;color:#7f8d9c;margin:12px 0 0}
+.preview{display:flex;flex-direction:column;gap:14px}.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.preview-head h2{font-size:15px;margin:0}.status{font-size:9px;color:var(--green);background:#103026;border:1px solid #1d5b43;padding:5px 8px;border-radius:99px;font-weight:900}
+.card-wrap{padding:10px;background:#0b1118;border:1px solid #26313d;border-radius:16px}
+.kta{width:100%;max-width:690px;aspect-ratio:1.586;margin:auto;border-radius:13px;overflow:hidden;position:relative;background:linear-gradient(120deg,#101923 0%,#111923 52%,#1d2630 100%);border:1px solid #3a4652;box-shadow:0 22px 55px #0007;color:#f4f6f8}
+.kta:before{content:"";position:absolute;width:360px;height:360px;border:1px solid #ff8a0027;border-radius:50%;right:-120px;top:-160px;box-shadow:0 0 0 24px #ff8a0008,0 0 0 48px #ff8a0005}
+.kta:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ff8a0020;border-radius:50%;right:60px;bottom:-170px}
+.kta-inner{position:relative;z-index:1;height:100%;padding:clamp(14px,3vw,27px);display:flex;flex-direction:column}
+.kta-top{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff1b;padding-bottom:12px}
+.kta-brand{display:flex;align-items:center;gap:8px}.kta-logo{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#ff9a16,#ff6b00);display:grid;place-items:center;color:#15191e;font-weight:950}.kta-brand b{display:block;font-size:clamp(10px,1.5vw,15px);letter-spacing:-.3px}.kta-brand small{display:block;font-size:clamp(6px,.8vw,8px);color:#9ca9b6;letter-spacing:1px}.member-chip{font-size:clamp(6px,.9vw,9px);letter-spacing:1px;font-weight:900;color:#ffae49;border:1px solid #ff8a0050;border-radius:4px;padding:5px 8px}
+.kta-content{display:flex;align-items:center;gap:clamp(12px,3vw,25px);flex:1;min-height:0;padding:12px 0}
+.photo{width:clamp(55px,13vw,105px);aspect-ratio:1;border-radius:10px;border:1px solid #536170;background:linear-gradient(145deg,#9aabba,#354755);display:grid;place-items:center;flex:none;color:#17202a;font-size:clamp(22px,4vw,40px);font-weight:900;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.member-info{min-width:0;flex:1}.member-info .label{font-size:clamp(6px,.9vw,9px);letter-spacing:1.3px;color:#ffad49;font-weight:900}.member-info h3{font-size:clamp(15px,2.6vw,27px);line-height:1.1;letter-spacing:-.5px;margin:5px 0 8px;overflow-wrap:anywhere}.member-info .role{font-size:clamp(7px,1vw,10px);color:#c1cbd5}.member-info .id{font-size:clamp(8px,1.1vw,11px);font-weight:800;margin-top:10px;letter-spacing:.5px}
+.qr-area{width:clamp(52px,12vw,94px);flex:none;text-align:center}.qr-box{width:100%;aspect-ratio:1;background:#fff;border-radius:6px;padding:5px;display:grid;place-items:center}.qr-box canvas,.qr-box img{max-width:100%;max-height:100%}.qr-placeholder{font-size:8px;color:#17202a;text-align:center}.qr-area small{display:block;font-size:clamp(5px,.7vw,7px);color:#aab5c1;margin-top:5px;letter-spacing:.5px}
+.kta-bottom{border-top:1px solid #ffffff1b;padding-top:9px;display:flex;align-items:end;justify-content:space-between;gap:10px}.kta-bottom b{font-size:clamp(6px,.9vw,9px);letter-spacing:1px}.kta-bottom span{font-size:clamp(6px,.8vw,8px);color:#9ba8b6;text-align:right}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail{padding:12px;border:1px solid #26313d;border-radius:9px;background:#111720}.detail small{display:block;color:var(--muted);font-size:9px}.detail b{font-size:11px}
+footer{border-top:1px solid #202a35;padding:20px 0;color:#7f8b99;font-size:10px}
+@media(max-width:760px){.head{height:auto;min-height:62px;flex-wrap:wrap;padding:10px 0}.head nav{order:3;flex-basis:100%;gap:14px;overflow:auto;padding:3px 0}.layout{grid-template-columns:1fr}.panel{padding:16px}.preview{order:-1}.kta-inner{padding:13px}.kta-content{gap:12px}.details{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.kta{aspect-ratio:1.48}.kta-inner{padding:10px}.kta-top{padding-bottom:7px}.kta-content{gap:8px;padding:7px 0}.member-info h3{font-size:14px}.photo{width:50px}.qr-area{width:48px}.member-info .id{margin-top:5px}.kta-bottom{padding-top:6px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap head">
+  <a class="brand" href="#"><span class="mark">G</span><span>GrapadiNews<small>GRAPADI CIRCLE</small></span></a>
+  <nav><a href="#">Home</a><a href="#">Community</a><a href="#">Members</a><a href="#">Business Opportunities</a><a class="active" href="#">KTA Digital</a></nav>
+ </div>
+</header>
+<main class="wrap">
+ <div class="intro"><div class="eyebrow">GRAPADI CIRCLE · MEMBER AREA</div><h1>Kartu Tanda Anggota Digital</h1><p>KTA dibuat otomatis dari data profil member. Lengkapi data di samping, lalu kartu akan diperbarui secara langsung dan siap disimpan sebagai gambar.</p></div>
+ <div class="layout">
+  <section class="panel">
+   <h2>Data Kartu Anggota</h2>
+   <div class="field"><label for="name">Nama lengkap</label><input id="name" value="Andika Pujangkoro" autocomplete="name"></div>
+   <div class="field"><label for="role">Jabatan / profesi</label><input id="role" value="Founder · Grapadi International"></div>
+   <div class="field"><label for="company">Perusahaan / organisasi</label><input id="company" value="Grapadi International"></div>
+   <div class="row">
+    <div class="field"><label for="memberType">Jenis member</label><select id="memberType"><option>FREE MEMBER</option><option>PRO MEMBER</option><option>FOUNDING MEMBER</option></select></div>
+    <div class="field"><label for="joined">Tanggal bergabung</label><input id="joined" type="date"></div>
+   </div>
+   <div class="field"><label for="photoInput">Foto profil (opsional)</label><input id="photoInput" type="file" accept="image/*"></div>
+   <div class="btns"><button class="btn primary" id="download">Download KTA PNG</button><button class="btn" id="reset">Reset</button></div>
+   <p class="hint">Preview ini menghasilkan nomor anggota otomatis di browser. Untuk KTA resmi yang terverifikasi, nomor anggota dan status perlu diambil dari database member GrapadiNews setelah login.</p>
+  </section>
+  <section class="preview">
+   <div class="preview-head"><h2>Preview KTA</h2><span class="status">● AUTO GENERATED</span></div>
+   <div class="card-wrap">
+    <div class="kta" id="kta">
+     <div class="kta-inner">
+      <div class="kta-top"><div class="kta-brand"><span class="kta-logo">G</span><span><b>GrapadiNews</b><small>BUSINESS · INVESTMENT · PROPERTY</small></span></div><span class="member-chip" id="chip">FREE MEMBER</span></div>
+      <div class="kta-content"><div class="photo" id="photoBox">A</div><div class="member-info"><div class="label">DIGITAL MEMBERSHIP CARD</div><h3 id="cardName">Andika Pujangkoro</h3><div class="role" id="cardRole">Founder · Grapadi International</div><div class="id" id="cardId">GC-2026-000001</div></div><div class="qr-area"><div class="qr-box" id="qr"><div class="qr-placeholder">QR<br>MEMBER</div></div><small>SCAN TO VERIFY</small></div></div>
+      <div class="kta-bottom"><b>GRAPADI CIRCLE</b><span id="cardDate">MEMBER SINCE · 24 NOV 2026</span></div>
+     </div>
+    </div>
+   </div>
+   <div class="details"><div class="detail"><small>Membership</small><b id="detailType">Free Member</b></div><div class="detail"><small>Member ID</small><b id="detailId">GC-2026-000001</b></div></div>
+   <div class="panel"><div class="side-title"><h2 style="margin:0">Tentang KTA</h2></div><p style="font-size:11px;color:#9eabb9;margin:8px 0 0">KTA digital menjadi identitas anggota Grapadi Circle. QR saat ini memuat identitas demo untuk preview. Setelah integrasi backend, QR dapat diarahkan ke halaman verifikasi member resmi.</p></div>
+  </section>
+ </div>
+</main>
+<footer><div class="wrap">© 2026 Grapadi Circle · A GrapadiNews community</div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date();
+$('joined').value=today.toISOString().slice(0,10);
+function makeId(){let year=new Date().getFullYear();let seed=Math.floor(Math.random()*899999)+100000;return `GC-${year}-${seed}`}
+const memberId=makeId();
+function formatDate(v){if(!v)return '—';let d=new Date(v+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase()}
+function update(){
+ const name=$('name').value.trim()||'Nama Member';const role=$('role').value.trim()||'Member Grapadi Circle';const type=$('memberType').value;const date=$('joined').value;
+ $('cardName').textContent=name;$('cardRole').textContent=role;$('chip').textContent=type;$('cardId').textContent=memberId;$('cardDate').textContent='MEMBER SINCE · '+formatDate(date);
+ $('detailType').textContent=type.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());$('detailId').textContent=memberId;
+ $('photoBox').textContent=name.charAt(0).toUpperCase();
+}
+['name','role','company','memberType','joined'].forEach(id=>$(id).addEventListener('input',update));
+$('photoInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{$('photoBox').innerHTML='<img alt="Foto member" src="'+reader.result+'">'};reader.readAsDataURL(f)});
+$('reset').addEventListener('click',()=>{ $('name').value='';$('role').value='';$('company').value='';$('memberType').value='FREE MEMBER';$('joined').value=today.toISOString().slice(0,10);$('photoInput').value='';$('photoBox').textContent='M';update()});
+$('download').addEventListener('click',async()=>{
+ const card=$('kta');const scale=2;const w=card.clientWidth,h=card.clientHeight;
+ const canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#101923');bg.addColorStop(.55,'#111923');bg.addColorStop(1,'#1d2630');ctx.fillStyle=bg;roundRect(ctx,0,0,w,h,13);ctx.fill();
+ ctx.strokeStyle='#3a4652';ctx.lineWidth=1;roundRect(ctx,.5,.5,w-1,h-1,13);ctx.stroke();
+ ctx.strokeStyle='#ff8a0027';ctx.beginPath();ctx.arc(w-30,-30,180,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(w-100,h+60,120,0,Math.PI*2);ctx.stroke();
+ const pad=Math.max(14,w*.04);ctx.strokeStyle='#ffffff1b';ctx.beginPath();ctx.moveTo(pad,48);ctx.lineTo(w-pad,48);ctx.stroke();
+ ctx.fillStyle='#ff8a00';roundRect(ctx,pad,17,30,30,7);ctx.fill();ctx.fillStyle='#15191e';ctx.font='900 18px Arial';ctx.textAlign='center';ctx.fillText('G',pad+15,38);
+ ctx.textAlign='left';ctx.fillStyle='#f4f6f8';ctx.font='bold 15px Arial';ctx.fillText('GrapadiNews',pad+39,29);ctx.fillStyle='#9ca9b6';ctx.font='8px Arial';ctx.fillText('BUSINESS · INVESTMENT · PROPERTY',pad+39,40);
+ ctx.fillStyle='#ffae49';ctx.font='bold 9px Arial';ctx.textAlign='right';ctx.fillText($('memberType').value,w-pad,31);ctx.textAlign='left';
+ const photo=$('photoBox');let px=pad,py=67,pw=Math.min(100,w*.16),ph=pw;ctx.fillStyle='#758795';roundRect(ctx,px,py,pw,ph,10);ctx.fill();
+ const image=photo.querySelector('img');if(image){try{ctx.save();roundRect(ctx,px,py,pw,ph,10);ctx.clip();ctx.drawImage(image,px,py,pw,ph);ctx.restore()}catch(e){drawInitial()}}else drawInitial();
+ function drawInitial(){ctx.fillStyle='#17202a';ctx.font='900 35px Arial';ctx.textAlign='center';ctx.fillText(($('name').value.trim()[0]||'M').toUpperCase(),px+pw/2,py+ph*.63);ctx.textAlign='left'}
+ const tx=px+pw+18;ctx.fillStyle='#ffad49';ctx.font='bold 9px Arial';ctx.fillText('DIGITAL MEMBERSHIP CARD',tx,py+8);
+ ctx.fillStyle='#f4f6f8';ctx.font=`bold ${Math.min(27,w*.04)}px Arial`;ctx.fillText($('name').value.trim()||'Nama Member',tx,py+35);
+ ctx.fillStyle='#c1cbd5';ctx.font='10px Arial';ctx.fillText($('role').value.trim()||'Member Grapadi Circle',tx,py+54);
+ ctx.fillStyle='#f4f6f8';ctx.font='bold 11px Arial';ctx.fillText(memberId,tx,py+75);
+ const qx=w-pad-70,qy=py+3;ctx.fillStyle='#fff';roundRect(ctx,qx,qy,70,70,6);ctx.fill();
+ // Decorative QR-style pattern; replace with a server-generated verification QR in production.
+ ctx.fillStyle='#111';for(let y=0;y<21;y++)for(let x=0;x<21;x++){if(((x*7+y*11+x*y)%5)<2)ctx.fillRect(qx+7+x*2.65,qy+7+y*2.65,2.3,2.3)}
+ drawFinder(qx+7,qy+7);drawFinder(qx+48,qy+7);drawFinder(qx+7,qy+48);
+ ctx.fillStyle='#aab5c1';ctx.font='7px Arial';ctx.textAlign='center';ctx.fillText('SCAN TO VERIFY',qx+35,qy+79);ctx.textAlign='left';
+ ctx.strokeStyle='#ffffff1b';ctx.beginPath();ctx.moveTo(pad,h-30);ctx.lineTo(w-pad,h-30);ctx.stroke();ctx.fillStyle='#f4f6f8';ctx.font='bold 9px Arial';ctx.fillText('GRAPADI CIRCLE',pad,h-15);ctx.fillStyle='#9ba8b6';ctx.textAlign='right';ctx.font='8px Arial';ctx.fillText('MEMBER SINCE · '+formatDate($('joined').value),w-pad,h-15);
+ const a=document.createElement('a');a.download='KTA-Grapadi-Circle-'+memberId+'.png';a.href=canvas.toDataURL('image/png');a.click();
+ function drawFinder(x,y){ctx.fillStyle='#111';ctx.fillRect(x,y,16,16);ctx.fillStyle='#fff';ctx.fillRect(x+2.5,y+2.5,11,11);ctx.fillStyle='#111';ctx.fillRect(x+5,y+5,6,6)}
+});
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+update();
+</script>
+</body>
+</html>

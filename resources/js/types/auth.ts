@@ -5,6 +5,14 @@ export type User = {
     avatar?: string;
     bio?: string | null;
     profile_photo?: string | null;
+    profile_photo_url?: string | null;
+    member_number?: string | null;
+    job_title?: string | null;
+    company?: string | null;
+    city?: string | null;
+    membership_tier?: 'free' | 'pro' | 'founding';
+    is_verified_member?: boolean;
+    member_since?: string | null;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     roles: string[];
