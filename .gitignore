@@ -13,7 +13,6 @@
 
 # Build output and generated routes
 /bootstrap/ssr/
-/public/build/
 /public/build-backup/
 /public/build.zip
 /public/hot
