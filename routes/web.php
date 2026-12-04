@@ -37,7 +37,6 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RedemptionController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
-use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 // Keep legacy authentication URLs compatible while using the shared homepage modal.
@@ -80,10 +79,7 @@ Route::prefix('community')->name('community.')->group(function () {
 
     Route::post('/posts/{communityPost}/like', [CommunityPostInteractionController::class, 'toggleLike'])->name('posts.like');
 
-    Route::middleware(['auth', 'role:'.implode('|', array_unique([
-        User::COMMUNITY_ROLE,
-        ...User::EDITORIAL_ROLES,
-    ]))])->group(function () {
+    Route::middleware(['auth'])->group(function () {
         Route::get('/kta', [KtaController::class, 'show'])->name('kta.show');
         Route::post('/kta', [KtaController::class, 'update'])->name('kta.update');
         Route::post('/membership/upgrade', [MembershipController::class, 'store'])->name('membership.upgrade');
@@ -100,10 +96,7 @@ Route::prefix('community')->name('community.')->group(function () {
 
 Route::get('/kta/verify/{memberNumber}', [KtaController::class, 'verify'])->name('kta.verify');
 Route::get('/kta', fn (): \Illuminate\Http\RedirectResponse => to_route('community.kta.show'));
-Route::post('/kta', [KtaController::class, 'update'])->middleware(['auth', 'role:'.implode('|', array_unique([
-    User::COMMUNITY_ROLE,
-    ...User::EDITORIAL_ROLES,
-]))]);
+Route::post('/kta', [KtaController::class, 'update'])->middleware('auth');
 Route::get('/dashboard/membership', fn (): \Illuminate\Http\RedirectResponse => to_route('community.membership.index'))
     ->name('dashboard.membership');
 
