@@ -59,7 +59,7 @@ class MemberDirectoryController extends Controller
                 'tier' => $tier,
                 'network' => $network,
             ],
-            ...CommunityPresenter::sidebarData($viewer),
+            ...CommunityPresenter::sidebarData($viewer, $followingIds),
         ]);
     }
 
@@ -73,7 +73,10 @@ class MemberDirectoryController extends Controller
         ]);
 
         $followingIds = $viewer ? $viewer->following()->pluck('users.id')->all() : [];
-        $likedPostIds = $viewer ? DB::table('community_post_likes')->where('user_id', $viewer->id)->pluck('community_post_id')->all() : [];
+        $likedPostIds = DB::table('community_post_likes')
+            ->where($viewer !== null ? 'user_id' : 'session_id', $viewer?->id ?? $request->session()->getId())
+            ->pluck('community_post_id')
+            ->all();
         $savedPostIds = $viewer ? $viewer->savedCommunityPosts()->pluck('community_posts.id')->all() : [];
 
         $posts = $user->communityPosts()
@@ -96,7 +99,7 @@ class MemberDirectoryController extends Controller
                 'connections_count' => $user->followers_count + $user->following_count,
             ],
             'posts' => $posts,
-            ...CommunityPresenter::sidebarData($viewer),
+            ...CommunityPresenter::sidebarData($viewer, $followingIds),
         ]);
     }
 

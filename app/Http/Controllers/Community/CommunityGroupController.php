@@ -50,7 +50,10 @@ class CommunityGroupController extends Controller
         $group->loadCount('members');
 
         $joinedGroupIds = $viewer ? $viewer->communityGroups()->pluck('community_groups.id')->all() : [];
-        $likedPostIds = $viewer ? DB::table('community_post_likes')->where('user_id', $viewer->id)->pluck('community_post_id')->all() : [];
+        $likedPostIds = DB::table('community_post_likes')
+            ->where($viewer !== null ? 'user_id' : 'session_id', $viewer?->id ?? $request->session()->getId())
+            ->pluck('community_post_id')
+            ->all();
         $savedPostIds = $viewer ? $viewer->savedCommunityPosts()->pluck('community_posts.id')->all() : [];
 
         $posts = $group->posts()

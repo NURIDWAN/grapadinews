@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Community\StoreCommunityCommentRequest;
 use App\Models\CommunityPost;
 use App\Models\CommunityPostComment;
+use App\Models\CommunityPostLike;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -14,11 +15,21 @@ class CommunityPostInteractionController extends Controller
     public function toggleLike(Request $request, CommunityPost $communityPost): RedirectResponse
     {
         $user = $request->user();
+        $identity = $user !== null
+            ? ['user_id' => $user->id, 'session_id' => null]
+            : ['user_id' => null, 'session_id' => $request->session()->getId()];
+        $like = CommunityPostLike::query()
+            ->where('community_post_id', $communityPost->id)
+            ->where($user !== null ? 'user_id' : 'session_id', $user !== null ? $user->id : $request->session()->getId())
+            ->first();
 
-        if ($communityPost->likes()->where('user_id', $user->id)->exists()) {
-            $communityPost->likes()->detach($user->id);
+        if ($like !== null) {
+            $like->delete();
         } else {
-            $communityPost->likes()->attach($user->id);
+            CommunityPostLike::query()->create([
+                'community_post_id' => $communityPost->id,
+                ...$identity,
+            ]);
         }
 
         return back();

@@ -12,6 +12,48 @@ use App\Services\MembershipService;
 class CommunityPresenter
 {
     /**
+     * @return array{
+     *     id: int,
+     *     type_label: string,
+     *     title: ?string,
+     *     excerpt: string,
+     *     image_url: ?string,
+     *     created_at: string,
+     *     created_at_human: string,
+     *     likes_count: int,
+     *     comments_count: int,
+     *     author: array{id: int, name: string, profile_photo_url: ?string}
+     * }
+     */
+    public static function postPreview(CommunityPost $post): array
+    {
+        $body = str($post->body)
+            ->replaceMatches('/<br\b[^>]*>|<\/(?:p|li|div|h[1-6]|blockquote)>/i', ' ')
+            ->stripTags()
+            ->toString();
+
+        return [
+            'id' => $post->id,
+            'type_label' => $post->type->label(),
+            'title' => $post->title,
+            'excerpt' => str(html_entity_decode($body, ENT_QUOTES | ENT_HTML5, 'UTF-8'))
+                ->squish()
+                ->limit(180)
+                ->toString(),
+            'image_url' => $post->image ? asset('storage/'.$post->image) : null,
+            'created_at' => $post->created_at->toISOString(),
+            'created_at_human' => $post->created_at->locale('id')->diffForHumans(),
+            'likes_count' => (int) $post->likes_count,
+            'comments_count' => (int) $post->comments_count,
+            'author' => [
+                'id' => $post->user->id,
+                'name' => $post->user->name,
+                'profile_photo_url' => $post->user->profile_photo ? asset('storage/'.$post->user->profile_photo) : null,
+            ],
+        ];
+    }
+
+    /**
      * @param  array<int, int>  $followingIds
      * @return array<string, mixed>
      */
@@ -80,7 +122,7 @@ class CommunityPresenter
             'created_at' => $post->created_at->toISOString(),
             'likes_count' => $post->likes_count ?? 0,
             'comments_count' => $post->comments_count ?? 0,
-            'is_liked' => $viewer ? in_array($post->id, $likedPostIds, true) : false,
+            'is_liked' => in_array($post->id, $likedPostIds, true),
             'is_saved' => $viewer ? in_array($post->id, $savedPostIds, true) : false,
             'can_delete' => $canDelete,
             'author' => self::memberSummary($post->user, $viewer),
@@ -109,9 +151,30 @@ class CommunityPresenter
     /**
      * @return array<string, mixed>
      */
-    public static function sidebarData(?User $viewer = null): array
+    public static function viewerProfile(User $viewer): array
     {
-        $followingIds = $viewer ? $viewer->following()->pluck('users.id')->all() : [];
+        $viewer->loadCount([
+            'followers',
+            'following',
+            'communityPosts' => fn ($query) => $query->visible(),
+        ]);
+
+        return [
+            ...self::memberSummary($viewer),
+            'connections_count' => (int) $viewer->followers_count + (int) $viewer->following_count,
+            'followers_count' => (int) $viewer->followers_count,
+            'following_count' => (int) $viewer->following_count,
+            'posts_count' => (int) $viewer->community_posts_count,
+        ];
+    }
+
+    /**
+     * @param  array<int, int>|null  $followingIds
+     * @return array<string, mixed>
+     */
+    public static function sidebarData(?User $viewer = null, ?array $followingIds = null): array
+    {
+        $followingIds ??= $viewer ? $viewer->following()->pluck('users.id')->all() : [];
         $joinedGroupIds = $viewer ? $viewer->communityGroups()->pluck('community_groups.id')->all() : [];
         $rsvpEventIds = $viewer ? $viewer->communityEvents()->pluck('community_events.id')->all() : [];
 
@@ -181,19 +244,11 @@ class CommunityPresenter
             ->values()
             ->all();
 
-        $viewerStats = null;
-        if ($viewer) {
-            $viewerStats = [
-                ...self::memberSummary($viewer),
-                'connections_count' => $viewer->followers()->count() + $viewer->following()->count(),
-                'followers_count' => $viewer->followers()->count(),
-                'following_count' => count($followingIds),
-                'posts_count' => $viewer->communityPosts()->visible()->count(),
-            ];
-        }
-
         return [
-            'viewerProfile' => $viewerStats,
+            'viewerProfile' => $viewer ? self::viewerProfile($viewer) : null,
+            'monthlyPrice' => MembershipService::PREMIUM_MONTHLY_PRICE,
+            'freePostQuota' => MembershipService::FREE_POST_QUOTA,
+            'hasPendingUpgrade' => fn (): bool => $viewer?->membershipUpgrades()->where('status', 'pending')->exists() ?? false,
             'peopleToConnect' => $peopleToConnect,
             'featuredOpportunities' => $featuredOpportunities,
             'upcomingEvents' => $upcomingEvents,

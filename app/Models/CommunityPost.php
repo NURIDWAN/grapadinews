@@ -61,10 +61,9 @@ class CommunityPost extends Model
     /**
      * @return BelongsToMany<User, $this>
      */
-    public function likes(): BelongsToMany
+    public function likes(): HasMany
     {
-        return $this->belongsToMany(User::class, 'community_post_likes')
-            ->withPivot('created_at');
+        return $this->hasMany(CommunityPostLike::class);
     }
 
     /**

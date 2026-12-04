@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Community;
 
 use App\Enums\CommunityPostType;
+use App\Enums\OpportunityCategory;
 use App\Http\Controllers\Controller;
 use App\Models\CommunityPost;
 use App\Support\CommunityPresenter;
@@ -21,12 +22,14 @@ class CommunityFeedController extends Controller
         $category = (string) $request->input('category', '');
         $search = trim((string) $request->input('search', ''));
         $savedOnly = $request->boolean('saved') && $viewer !== null;
+        $postId = max(0, $request->integer('post'));
+        $wantsComposer = $request->boolean('compose');
 
         $followingIds = $viewer ? $viewer->following()->pluck('users.id')->all() : [];
-        $likedPostIds = $viewer ? DB::table('community_post_likes')
-            ->where('user_id', $viewer->id)
+        $likedPostIds = DB::table('community_post_likes')
+            ->where($viewer !== null ? 'user_id' : 'session_id', $viewer?->id ?? $request->session()->getId())
             ->pluck('community_post_id')
-            ->all() : [];
+            ->all();
         $savedPostIds = $viewer ? $viewer->savedCommunityPosts()->pluck('community_posts.id')->all() : [];
 
         $query = CommunityPost::query()
@@ -38,11 +41,21 @@ class CommunityFeedController extends Controller
             ])
             ->withCount(['likes', 'comments']);
 
+        if ($postId > 0) {
+            $query->whereKey($postId);
+        }
+
         if ($type !== '' && CommunityPostType::tryFrom($type) !== null) {
             $query->where('type', $type);
         }
 
-        if ($category !== '') {
+        if ($category === 'promotion') {
+            $query->whereIn('opportunity_category', [
+                OpportunityCategory::Business->value,
+                OpportunityCategory::ProductService->value,
+                OpportunityCategory::Property->value,
+            ]);
+        } elseif ($category !== '') {
             $query->where('opportunity_category', $category);
         }
 
@@ -81,14 +94,17 @@ class CommunityFeedController extends Controller
 
         return Inertia::render('community/index', [
             'posts' => $posts,
+            'composeRequested' => $viewer !== null && $wantsComposer,
+            'guestComposeRequested' => $viewer === null && $wantsComposer,
             'filters' => [
                 'sort' => $sort,
                 'type' => $type,
                 'category' => $category,
                 'search' => $search,
                 'saved' => $savedOnly,
+                'post' => $postId ?: null,
             ],
-            ...CommunityPresenter::sidebarData($viewer),
+            ...CommunityPresenter::sidebarData($viewer, $followingIds),
         ]);
     }
 }

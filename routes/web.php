@@ -37,7 +37,15 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RedemptionController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
+
+// Keep legacy authentication URLs compatible while using the shared homepage modal.
+Route::get('/author/login', fn () => redirect()->route('login'))->name('author.login');
+Route::get('/community/login', fn () => redirect()->route('login'))->name('community.login');
+Route::get('/admin/login', fn () => redirect()->route('login'))->name('admin.login');
+Route::get('/author/register', fn () => redirect()->route('register'))->name('author.register');
+Route::get('/community/register', fn () => redirect()->route('register'))->name('community.register');
 
 // XML Sitemap
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
@@ -70,11 +78,14 @@ Route::prefix('community')->name('community.')->group(function () {
     Route::get('/events', [CommunityEventController::class, 'index'])->name('events.index');
     Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
 
-    Route::middleware(['auth'])->group(function () {
+    Route::post('/posts/{communityPost}/like', [CommunityPostInteractionController::class, 'toggleLike'])->name('posts.like');
+
+    Route::middleware(['auth', 'role:'.User::COMMUNITY_ROLE])->group(function () {
+        Route::get('/kta', [KtaController::class, 'show'])->name('kta.show');
+        Route::post('/kta', [KtaController::class, 'update'])->name('kta.update');
         Route::post('/membership/upgrade', [MembershipController::class, 'store'])->name('membership.upgrade');
         Route::post('/posts', [CommunityPostController::class, 'store'])->name('posts.store');
         Route::delete('/posts/{communityPost}', [CommunityPostController::class, 'destroy'])->name('posts.destroy');
-        Route::post('/posts/{communityPost}/like', [CommunityPostInteractionController::class, 'toggleLike'])->name('posts.like');
         Route::post('/posts/{communityPost}/save', [CommunityPostInteractionController::class, 'toggleSave'])->name('posts.save');
         Route::post('/posts/{communityPost}/comments', [CommunityPostInteractionController::class, 'storeComment'])->name('posts.comments.store');
         Route::delete('/comments/{comment}', [CommunityPostInteractionController::class, 'destroyComment'])->name('comments.destroy');
@@ -85,10 +96,10 @@ Route::prefix('community')->name('community.')->group(function () {
 });
 
 Route::get('/kta/verify/{memberNumber}', [KtaController::class, 'verify'])->name('kta.verify');
-Route::middleware(['auth'])->group(function () {
-    Route::get('/kta', [KtaController::class, 'show'])->name('kta.show');
-    Route::post('/kta', [KtaController::class, 'update'])->name('kta.update');
-});
+Route::get('/kta', fn (): \Illuminate\Http\RedirectResponse => to_route('community.kta.show'));
+Route::post('/kta', [KtaController::class, 'update'])->middleware(['auth', 'role:'.User::COMMUNITY_ROLE]);
+Route::get('/dashboard/membership', fn (): \Illuminate\Http\RedirectResponse => to_route('community.membership.index'))
+    ->name('dashboard.membership');
 
 // Legacy redirect: /article/{slug} -> /{slug} (301 for SEO)
 Route::get('/article/{slug}', fn (string $slug) => redirect("/{$slug}", 301));
@@ -101,13 +112,14 @@ Route::post('posts/{post:slug}/comments', [CommentController::class, 'store'])->
 
 // Contributor dashboard
 Route::get('dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'can:access-editorial'])
     ->name('dashboard');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard/membership', [MembershipController::class, 'dashboard'])->name('dashboard.membership');
-    Route::post('media/upload', [MediaController::class, 'store'])->name('media.upload');
-    Route::resource('posts', PostController::class);
+    Route::middleware('can:access-editorial')->group(function () {
+        Route::post('media/upload', [MediaController::class, 'store'])->name('media.upload');
+        Route::resource('posts', PostController::class);
+    });
 
     // Comment deletion (authenticated users only)
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');

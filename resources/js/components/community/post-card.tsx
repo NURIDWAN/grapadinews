@@ -1,9 +1,17 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
-import { Bookmark, Heart, MessageSquare, Pin, Share2, Trash2 } from 'lucide-react';
+import {
+    Bookmark,
+    Heart,
+    MessageSquare,
+    Pin,
+    Share2,
+    Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import type { CommunityPostItem } from '@/types/community';
+import { useCommunityLogin } from '@/components/community/community-auth';
 import type { User } from '@/types';
+import type { CommunityPostItem } from '@/types/community';
 
 interface PostCardProps {
     post: CommunityPostItem;
@@ -11,6 +19,7 @@ interface PostCardProps {
 
 export default function PostCard({ post }: PostCardProps) {
     const { auth } = usePage<{ auth: { user: User | null } }>().props;
+    const openLogin = useCommunityLogin();
     const [commentsOpen, setCommentsOpen] = useState(false);
 
     const commentForm = useForm({
@@ -19,27 +28,35 @@ export default function PostCard({ post }: PostCardProps) {
 
     const requireAuth = (action: () => void) => {
         if (!auth.user) {
-            router.visit('/login');
+            openLogin();
             return;
         }
         action();
     };
 
     const handleLike = () => {
-        requireAuth(() => {
-            router.post(`/community/posts/${post.id}/like`, {}, { preserveScroll: true });
-        });
+        router.post(
+            `/community/posts/${post.id}/like`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleSave = () => {
         requireAuth(() => {
-            router.post(`/community/posts/${post.id}/save`, {}, { preserveScroll: true });
+            router.post(
+                `/community/posts/${post.id}/save`,
+                {},
+                { preserveScroll: true },
+            );
         });
     };
 
     const handleDelete = () => {
         if (window.confirm('Hapus postingan ini?')) {
-            router.delete(`/community/posts/${post.id}`, { preserveScroll: true });
+            router.delete(`/community/posts/${post.id}`, {
+                preserveScroll: true,
+            });
         }
     };
 
@@ -58,7 +75,9 @@ export default function PostCard({ post }: PostCardProps) {
         if (navigator.share) {
             try {
                 await navigator.share({
-                    title: post.title || `Postingan ${post.author.name} di Grapadi Circle`,
+                    title:
+                        post.title ||
+                        `Postingan ${post.author.name} di Grapadi Circle`,
                     text: post.body.slice(0, 120),
                     url: shareUrl,
                 });
@@ -76,7 +95,7 @@ export default function PostCard({ post }: PostCardProps) {
     };
 
     return (
-        <article className="mb-3 rounded-[13px] border border-[#26313e] bg-[#111720] p-4">
+        <article className="mb-3 min-w-0 rounded-[13px] border border-[#2c3641] bg-[#191f26] p-3 wrap-anywhere xl:border-[#26313e] xl:bg-[#111720] xl:p-4">
             <div className="flex items-start gap-2.5">
                 <Link
                     href={`/community/members/${post.author.id}`}
@@ -114,11 +133,12 @@ export default function PostCard({ post }: PostCardProps) {
                                 <Pin className="size-2.5" /> PINNED
                             </span>
                         )}
-                        {post.type === 'opportunity' && post.opportunity_category_label && (
-                            <span className="rounded bg-[#103026] px-1.5 py-0.5 text-[9px] font-black tracking-wide text-[#19c78a]">
-                                {post.opportunity_category_label}
-                            </span>
-                        )}
+                        {post.type === 'opportunity' &&
+                            post.opportunity_category_label && (
+                                <span className="rounded bg-[#103026] px-1.5 py-0.5 text-[9px] font-black tracking-wide text-[#19c78a]">
+                                    {post.opportunity_category_label}
+                                </span>
+                            )}
                         {post.group && (
                             <Link
                                 href={`/community/groups/${post.group.slug}`}
@@ -146,7 +166,9 @@ export default function PostCard({ post }: PostCardProps) {
             </div>
 
             {post.title && (
-                <h3 className="mt-3 text-sm font-bold text-[#f2f5f8]">{post.title}</h3>
+                <h3 className="mt-3 text-sm font-bold text-[#f2f5f8]">
+                    {post.title}
+                </h3>
             )}
 
             {/<[a-z][\s\S]*>/i.test(post.body) ? (
@@ -183,15 +205,19 @@ export default function PostCard({ post }: PostCardProps) {
                 </div>
             )}
 
-            <div className="mt-3 flex items-center gap-4 border-t border-[#26313d] pt-2.5">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 border-t border-[#26313d] pt-1 [&>button]:min-h-9 xl:justify-start xl:gap-4 xl:pt-2.5 xl:[&>button]:min-h-0">
                 <button
                     type="button"
                     onClick={handleLike}
                     className={`inline-flex items-center gap-1.5 text-[11px] font-semibold transition-colors ${
-                        post.is_liked ? 'text-[#ff8a00]' : 'text-[#9aa7b5] hover:text-[#ff8a00]'
+                        post.is_liked
+                            ? 'text-[#ff8a00]'
+                            : 'text-[#9aa7b5] hover:text-[#ff8a00]'
                     }`}
                 >
-                    <Heart className={`size-3.5 ${post.is_liked ? 'fill-current' : ''}`} />
+                    <Heart
+                        className={`size-3.5 ${post.is_liked ? 'fill-current' : ''}`}
+                    />
                     <span>{post.likes_count}</span> Like
                 </button>
 
@@ -204,16 +230,20 @@ export default function PostCard({ post }: PostCardProps) {
                     <span>{post.comments_count}</span> Komentar
                 </button>
 
-                <div className="flex-1" />
+                <div className="hidden flex-1 xl:block" />
 
                 <button
                     type="button"
                     onClick={handleSave}
                     className={`inline-flex items-center gap-1 text-[11px] font-semibold transition-colors ${
-                        post.is_saved ? 'text-[#ff8a00]' : 'text-[#9aa7b5] hover:text-[#ff8a00]'
+                        post.is_saved
+                            ? 'text-[#ff8a00]'
+                            : 'text-[#9aa7b5] hover:text-[#ff8a00]'
                     }`}
                 >
-                    <Bookmark className={`size-3.5 ${post.is_saved ? 'fill-current' : ''}`} />
+                    <Bookmark
+                        className={`size-3.5 ${post.is_saved ? 'fill-current' : ''}`}
+                    />
                     {post.is_saved ? 'Disimpan' : 'Simpan'}
                 </button>
 
@@ -244,22 +274,30 @@ export default function PostCard({ post }: PostCardProps) {
                                             >
                                                 {comment.author.name}
                                             </Link>
-                                            {comment.author.is_verified_member && (
-                                                <span className="text-[10px] font-bold text-[#ff8a00]">✓</span>
+                                            {comment.author
+                                                .is_verified_member && (
+                                                <span className="text-[10px] font-bold text-[#ff8a00]">
+                                                    ✓
+                                                </span>
                                             )}
                                             <span className="text-[10px] text-[#7f8d9c]">
                                                 · {comment.created_at_human}
                                             </span>
                                         </div>
-                                        <p className="mt-0.5 text-[11px] text-[#c1cbd5]">{comment.body}</p>
+                                        <p className="mt-0.5 text-[11px] text-[#c1cbd5]">
+                                            {comment.body}
+                                        </p>
                                     </div>
                                     {comment.can_delete && (
                                         <button
                                             type="button"
                                             onClick={() =>
-                                                router.delete(`/community/comments/${comment.id}`, {
-                                                    preserveScroll: true,
-                                                })
+                                                router.delete(
+                                                    `/community/comments/${comment.id}`,
+                                                    {
+                                                        preserveScroll: true,
+                                                    },
+                                                )
                                             }
                                             className="shrink-0 text-[10px] text-[#8e9baa] hover:text-red-400"
                                         >
@@ -275,8 +313,14 @@ export default function PostCard({ post }: PostCardProps) {
                         <input
                             type="text"
                             value={commentForm.data.body}
-                            onChange={(e) => commentForm.setData('body', e.target.value)}
-                            placeholder={auth.user ? 'Tulis komentar...' : 'Masuk untuk menulis komentar...'}
+                            onChange={(e) =>
+                                commentForm.setData('body', e.target.value)
+                            }
+                            placeholder={
+                                auth.user
+                                    ? 'Tulis komentar...'
+                                    : 'Masuk untuk menulis komentar...'
+                            }
                             className="flex-1 rounded-lg border border-[#293541] bg-[#0d131b] px-3 py-2 text-xs text-white placeholder-[#7f8d9c] outline-none focus:border-[#ff8a00]"
                             required
                         />
