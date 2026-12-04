@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -48,7 +49,18 @@ class RolesAndPermissionsSeeder extends Seeder
             Permission::findOrCreate($permission);
         }
 
+        Role::findOrCreate(User::MEMBER_ROLE);
+        Role::findOrCreate(User::AUTHOR_ROLE);
+
         $contributor = Role::findOrCreate('contributor');
+        $author = Role::findOrCreate(User::AUTHOR_ROLE);
+        $author->syncPermissions([
+            'create posts',
+            'edit own posts',
+            'delete own posts',
+            'view contributor dashboard',
+        ]);
+
         $contributor->syncPermissions([
             'create posts',
             'edit own posts',

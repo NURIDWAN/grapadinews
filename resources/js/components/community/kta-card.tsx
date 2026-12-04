@@ -1,5 +1,8 @@
 import QRCode from 'qrcode';
 import { useEffect, useRef, useState } from 'react';
+import { communityName } from '@/lib/community-brand';
+
+const cardLabel = 'KARTU TANDA ANGGOTA';
 
 interface KtaCardProps {
     name: string;
@@ -127,7 +130,7 @@ export default function KtaCard({
         ctx.textAlign = 'left';
         ctx.fillStyle = '#f4f6f8';
         ctx.font = 'bold 15px Inter, Arial, sans-serif';
-        ctx.fillText('GrapadiNews', pad + 40, 30);
+        ctx.fillText(communityName, pad + 40, 30);
         ctx.fillStyle = '#9ca9b6';
         ctx.font = '8px Inter, Arial, sans-serif';
         ctx.fillText('BUSINESS · INVESTMENT · PROPERTY', pad + 40, 42);
@@ -227,7 +230,7 @@ export default function KtaCard({
 
         ctx.fillStyle = '#f4f6f8';
         ctx.font = 'bold 9px Inter, Arial, sans-serif';
-        ctx.fillText('GRAPADI CIRCLE', pad, h - 15);
+        ctx.fillText(cardLabel, pad, h - 15);
         ctx.fillStyle = '#9ba8b6';
         ctx.textAlign = 'right';
         ctx.font = '8px Inter, Arial, sans-serif';
@@ -256,7 +259,9 @@ export default function KtaCard({
                                     G
                                 </span>
                                 <div>
-                                    <b className="block text-xs tracking-tight sm:text-sm">GrapadiNews</b>
+                                    <b className="block text-xs tracking-tight sm:text-sm">
+                                        {communityName}
+                                    </b>
                                     <small className="block text-[6px] tracking-[1px] text-[#9ca9b6] sm:text-[8px]">
                                         BUSINESS · INVESTMENT · PROPERTY
                                     </small>
@@ -307,7 +312,9 @@ export default function KtaCard({
                         </div>
 
                         <div className="flex items-end justify-between gap-2 border-t border-white/10 pt-2">
-                            <b className="text-[7px] tracking-[1px] sm:text-[9px]">GRAPADI CIRCLE</b>
+                            <b className="text-[7px] tracking-[1px] sm:text-[9px]">
+                                {cardLabel}
+                            </b>
                             <span className="text-right text-[6px] text-[#9ba8b6] sm:text-[8px]">
                                 MEMBER SINCE · {memberSinceFormatted.toUpperCase()}
                             </span>

@@ -1,4 +1,4 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     BookOpen,
@@ -16,9 +16,14 @@ import {
     UserPlus,
     Users,
 } from 'lucide-react';
+import {
+    CommunityActionButton,
+    CommunityRegisterButton,
+} from '@/components/community/community-auth';
 import ProfileSidebar from '@/components/community/profile-sidebar';
 import RightSidebar from '@/components/community/right-sidebar';
 import CommunityLayout from '@/layouts/community-layout';
+import { upgrade } from '@/routes/community/membership';
 import type { CommunitySidebarProps } from '@/types/community';
 
 interface UpgradeHistoryItem {
@@ -71,7 +76,7 @@ export default function CommunityMembership({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        form.post('/community/membership/upgrade', {
+        form.submit(upgrade(), {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
@@ -82,8 +87,8 @@ export default function CommunityMembership({
 
     const userFlowSteps = [
         { icon: UserPlus, title: 'Registrasi Akun', desc: 'Buat akun gratis di Grapadi Circle' },
-        { icon: Send, title: 'Posting Gratis (5x)', desc: 'Publikasikan bisnis, produk, jasa, atau peluang (maks. 5 posting)' },
-        { icon: Lock, title: 'Kuota Habis', desc: 'Setelah 5 posting, fitur posting ke-6 terkunci' },
+        { icon: Send, title: `Posting Gratis (${freePostQuota}x)`, desc: `Publikasikan bisnis, produk, jasa, atau peluang (maks. ${freePostQuota} posting)` },
+        { icon: Lock, title: 'Kuota Habis', desc: `Setelah ${freePostQuota} posting, posting ke-${freePostQuota + 1} terkunci` },
         { icon: Crown, title: 'Upgrade Premium', desc: `Aktifkan membership ${formatRupiah(monthlyPrice)}/bulan` },
         { icon: Rocket, title: 'Posting & Berjejaring', desc: 'Posting lebih banyak, bangun koneksi, dan temukan peluang' },
     ];
@@ -101,10 +106,12 @@ export default function CommunityMembership({
         <CommunityLayout activeNav="membership">
             <Head title="Membership & Upgrade — Grapadi Circle" />
 
-            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_280px]">
-                <div className="hidden md:block">
-                    <ProfileSidebar viewerProfile={viewerProfile} activeSection="membership" />
-                </div>
+            <div className={`grid min-w-0 grid-cols-1 items-start gap-4 ${viewerProfile ? 'xl:grid-cols-[240px_minmax(0,1fr)_280px]' : 'xl:grid-cols-[minmax(0,1fr)_280px]'}`}>
+                {viewerProfile && (
+                    <div className="hidden xl:block">
+                        <ProfileSidebar viewerProfile={viewerProfile} />
+                    </div>
+                )}
 
                 <section className="min-w-0 space-y-4">
                     {flash?.success && (
@@ -148,7 +155,7 @@ export default function CommunityMembership({
                                             </span>
                                         ) : isQuotaExhausted ? (
                                             <span className="rounded bg-red-500/20 px-2 py-0.5 text-[10px] font-bold text-red-300">
-                                                Posting ke-6 Terkunci ({usedPosts}/{freePostQuota})
+                                                Posting ke-{freePostQuota + 1} Terkunci ({usedPosts}/{freePostQuota})
                                             </span>
                                         ) : (
                                             <span className="rounded bg-[#ff8a00]/20 px-2 py-0.5 text-[10px] font-bold text-[#ffad49]">
@@ -157,7 +164,7 @@ export default function CommunityMembership({
                                         )}
                                     </div>
                                 </div>
-                                {!isPremium && (
+                                {isQuotaExhausted && !hasPendingUpgrade && (
                                     <a
                                         href="#upgrade-form"
                                         className="rounded-lg bg-[#ff8a00] px-3.5 py-2 text-xs font-extrabold text-[#161b20] hover:bg-[#ff9a16]"
@@ -285,18 +292,16 @@ export default function CommunityMembership({
                                     Silakan masuk atau daftar terlebih dahulu untuk mengajukan upgrade ke Premium Member.
                                 </p>
                                 <div className="flex gap-2">
-                                    <Link
-                                        href="/login"
+                                    <CommunityActionButton
                                         className="rounded-lg border border-[#354352] px-3 py-2 text-xs font-bold text-white hover:border-[#ff8a00]"
                                     >
                                         Masuk
-                                    </Link>
-                                    <Link
-                                        href="/register"
+                                    </CommunityActionButton>
+                                    <CommunityRegisterButton
                                         className="rounded-lg bg-[#ff8a00] px-3 py-2 text-xs font-extrabold text-[#161b20]"
                                     >
                                         Daftar Gratis
-                                    </Link>
+                                    </CommunityRegisterButton>
                                 </div>
                             </div>
                         ) : hasPendingUpgrade ? (
@@ -435,7 +440,7 @@ export default function CommunityMembership({
                     </div>
                 </section>
 
-                <div className="hidden lg:block">
+                <div className="hidden xl:block">
                     <RightSidebar
                         peopleToConnect={peopleToConnect}
                         featuredOpportunities={featuredOpportunities}

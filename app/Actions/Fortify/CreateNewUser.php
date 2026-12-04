@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use Spatie\Permission\Models\Role;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -22,12 +23,24 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
+            'registration_role' => ['nullable', 'string', 'in:member,author'],
         ])->validate();
 
-        return User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-        ]);
+        return (new User)->getConnection()->transaction(function () use ($input): User {
+            $user = User::create([
+                'name' => $input['name'],
+                'email' => $input['email'],
+                'password' => $input['password'],
+            ]);
+
+            $role = ($input['registration_role'] ?? User::MEMBER_ROLE) === User::AUTHOR_ROLE
+                ? User::AUTHOR_ROLE
+                : User::MEMBER_ROLE;
+
+            Role::findOrCreate($role, 'web');
+            $user->assignRole($role);
+
+            return $user;
+        });
     }
 }

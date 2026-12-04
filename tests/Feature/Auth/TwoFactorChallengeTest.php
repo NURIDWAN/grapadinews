@@ -43,3 +43,29 @@ test('two factor challenge can be rendered', function () {
             ->component('auth/two-factor-challenge')
         );
 });
+
+test('community modal login can complete a two factor challenge with a recovery code', function () {
+    if (! Features::canManageTwoFactorAuthentication()) {
+        $this->markTestSkipped('Two-factor authentication is not enabled.');
+    }
+
+    $user = User::factory()->create();
+    $user->forceFill([
+        'two_factor_secret' => encrypt('test-secret'),
+        'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code'])),
+        'two_factor_confirmed_at' => now(),
+    ])->save();
+
+    $this->postJson(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertOk()->assertJsonPath('two_factor', true);
+
+    $this->assertGuest();
+
+    $this->postJson(route('two-factor.login.store'), [
+        'recovery_code' => 'recovery-code',
+    ])->assertNoContent();
+
+    $this->assertAuthenticatedAs($user);
+});

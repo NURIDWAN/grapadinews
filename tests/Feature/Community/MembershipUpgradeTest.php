@@ -14,7 +14,7 @@ test('guests and members can view membership plans page', function () {
         ->assertInertia(fn ($page) => $page
             ->component('community/membership')
             ->where('monthlyPrice', 10000)
-            ->where('freePostQuota', 5)
+            ->where('freePostQuota', 10)
         );
 });
 
@@ -47,7 +47,7 @@ test('admin can approve upgrade request and activate premium membership', functi
 
     $member = User::factory()->create([
         'membership_tier' => MembershipTier::Free,
-        'free_posts_used' => 5,
+        'free_posts_used' => 10,
     ]);
 
     $upgrade = MembershipUpgrade::create([
@@ -111,12 +111,12 @@ test('only active premium member saves extended business profile fields', functi
     ]);
 
     $this->actingAs($freeUser)
-        ->post(route('kta.update'), [
+        ->post(route('community.kta.update'), [
             'name' => $freeUser->name,
             'business_category' => 'Properti',
             'business_website' => 'https://example.com',
         ])
-        ->assertRedirect(route('kta.show'));
+        ->assertRedirectToRoute('community.kta.show');
 
     $freeUser->refresh();
     expect($freeUser->business_category)->toBeNull();
@@ -127,14 +127,14 @@ test('only active premium member saves extended business profile fields', functi
     ]);
 
     $this->actingAs($premiumUser)
-        ->post(route('kta.update'), [
+        ->post(route('community.kta.update'), [
             'name' => $premiumUser->name,
             'business_category' => 'Properti & Investasi',
             'business_website' => 'https://grapadi.example.com',
             'business_whatsapp' => '081234567890',
             'business_description' => 'Konsultan properti komersial.',
         ])
-        ->assertRedirect(route('kta.show'));
+        ->assertRedirectToRoute('community.kta.show');
 
     $premiumUser->refresh();
     expect($premiumUser->business_category)->toBe('Properti & Investasi')

@@ -21,8 +21,10 @@ test('authenticated member can view and update kta profile without changing memb
         'membership_tier' => MembershipTier::Free,
     ]);
 
-    $this->actingAs($user)
-        ->get(route('kta.show'))
+    $this->actingAs($user)->get('/kta')
+        ->assertRedirectToRoute('community.kta.show');
+
+    $this->get(route('community.kta.show'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('community/kta')
@@ -30,7 +32,7 @@ test('authenticated member can view and update kta profile without changing memb
         );
 
     $this->actingAs($user)
-        ->post(route('kta.update'), [
+        ->post(route('community.kta.update'), [
             'name' => 'Andika Pujangkoro',
             'job_title' => 'Founder',
             'company' => 'Grapadi International',
@@ -39,7 +41,7 @@ test('authenticated member can view and update kta profile without changing memb
             'membership_tier' => 'founding',
             'profile_photo' => UploadedFile::fake()->image('avatar.png', 400, 400),
         ])
-        ->assertRedirect(route('kta.show'));
+        ->assertRedirectToRoute('community.kta.show');
 
     $user->refresh();
     expect($user->name)->toBe('Andika Pujangkoro')

@@ -17,6 +17,7 @@ export type User = {
     two_factor_enabled?: boolean;
     roles: string[];
     permissions: string[];
+    can_access_editorial: boolean;
     points: number;
     created_at: string;
     updated_at: string;

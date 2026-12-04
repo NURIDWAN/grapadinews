@@ -10,8 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
+import CommunityLayout from '@/layouts/community-layout';
+import { update as updateKta } from '@/routes/community/kta';
+import { verify } from '@/routes/kta';
 import type { CommunityMember } from '@/types/community';
 
 interface KtaPageProps {
@@ -19,11 +20,6 @@ interface KtaPageProps {
     memberSinceIso: string | null;
     verifyUrl: string;
 }
-
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard', href: '/dashboard' },
-    { title: 'KTA Digital', href: '/kta' },
-];
 
 export default function CommunityKta({ member, verifyUrl }: KtaPageProps) {
     const [photoPreview, setPhotoPreview] = useState<string | null>(member.profile_photo_url);
@@ -70,7 +66,7 @@ export default function CommunityKta({ member, verifyUrl }: KtaPageProps) {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        form.post('/kta', {
+        form.submit(updateKta(), {
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => toast.success('Data KTA Digital berhasil disimpan.'),
@@ -87,7 +83,7 @@ export default function CommunityKta({ member, verifyUrl }: KtaPageProps) {
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <CommunityLayout activeNav="kta">
             <Head title="KTA Digital — Grapadi Circle" />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-4 md:p-6">
@@ -106,7 +102,7 @@ export default function CommunityKta({ member, verifyUrl }: KtaPageProps) {
                     </Badge>
                 </div>
 
-                <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
                     <Card>
                         <CardHeader>
                             <CardTitle>Data Kartu Anggota</CardTitle>
@@ -195,7 +191,7 @@ export default function CommunityKta({ member, verifyUrl }: KtaPageProps) {
                                     <InputError message={form.errors.profile_photo} />
                                 </div>
 
-                                <div className="space-y-3 rounded-lg border p-3.5">
+                                <div id="profil-bisnis" className="scroll-mt-24 space-y-3 rounded-lg border p-3.5">
                                     <div className="flex items-center justify-between gap-2">
                                         <div>
                                             <div className="text-xs font-bold">Profil Bisnis Lengkap</div>
@@ -287,7 +283,7 @@ export default function CommunityKta({ member, verifyUrl }: KtaPageProps) {
 
                                 <p className="text-xs leading-relaxed text-muted-foreground">
                                     Nomor anggota <strong className="text-foreground">{member.member_number}</strong> dan
-                                    jenis membership dikelola resmi oleh sistem GrapadiNews.
+                                    jenis keanggotaan dikelola oleh Grapadi Circle.
                                 </p>
                             </form>
                         </CardContent>
@@ -341,7 +337,7 @@ export default function CommunityKta({ member, verifyUrl }: KtaPageProps) {
                                         Salin Link Verifikasi
                                     </Button>
                                     {member.member_number && (
-                                        <Link href={`/kta/verify/${member.member_number}`}>
+                                        <Link href={verify(member.member_number)}>
                                             <Button type="button" variant="outline" size="sm">
                                                 <ExternalLink className="mr-1.5 size-3.5" />
                                                 Buka Halaman Verifikasi
@@ -362,6 +358,6 @@ export default function CommunityKta({ member, verifyUrl }: KtaPageProps) {
                     </div>
                 </div>
             </div>
-        </AppLayout>
+        </CommunityLayout>
     );
 }

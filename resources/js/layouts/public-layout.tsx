@@ -1,5 +1,8 @@
 import { useState, useEffect, type ReactNode } from 'react';
 import { router, usePage } from '@inertiajs/react';
+import CommunityAuthDialog, {
+    CommunityAuthContext,
+} from '@/components/community/community-auth';
 import PublicHeader from '@/components/public-header';
 import PublicFooter from '@/components/public-footer';
 import StickyBottomAd from '@/components/sticky-bottom-ad';
@@ -77,6 +80,7 @@ interface PublicLayoutProps {
 export default function PublicLayout({ children }: PublicLayoutProps) {
     const { vapidPublicKey } = usePage<{ vapidPublicKey: string }>().props;
     const [navigating, setNavigating] = useState(false);
+    const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null);
 
     useAutoNotificationPrompt(vapidPublicKey);
 
@@ -93,9 +97,10 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
     }, []);
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#0D0D0D] text-gray-100">
-            <PublicHeader />
-            <main className="flex-1 relative">
+        <CommunityAuthContext.Provider value={setAuthMode}>
+            <div className="flex min-h-screen flex-col bg-[#0D0D0D] text-gray-100">
+                <PublicHeader />
+            <main className="relative flex-1 max-md:overflow-x-clip">
                 {/* Page transition fade overlay */}
                 {navigating && (
                     <div className="absolute inset-0 z-40 flex items-start justify-center bg-[#0D0D0D]/60 pt-32 backdrop-blur-[1px] transition-opacity">
@@ -112,7 +117,12 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
             </main>
             <PublicFooter />
             <Toaster />
-            <StickyBottomAd mgidWidgetKey="home_hero_below" />
-        </div>
+                <StickyBottomAd mgidWidgetKey="home_hero_below" />
+                <CommunityAuthDialog
+                    mode={authMode}
+                    onClose={() => setAuthMode(null)}
+                />
+            </div>
+        </CommunityAuthContext.Provider>
     );
 }

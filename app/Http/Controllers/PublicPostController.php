@@ -6,8 +6,10 @@ use App\Enums\BannerPosition;
 use App\Enums\PostStatus;
 use App\Models\Banner;
 use App\Models\Category;
+use App\Models\CommunityPost;
 use App\Models\Post;
 use App\Services\UnsplashService;
+use App\Support\CommunityPresenter;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Http\Request;
@@ -132,6 +134,16 @@ class PublicPostController extends Controller
             'categoryPosts' => $categoryPosts,
             'marketPosts' => $marketPosts,
             'popularMarketPosts' => $popularMarketPosts,
+            'communityPosts' => fn () => CommunityPost::query()
+                ->visible()
+                ->select(['id', 'user_id', 'type', 'title', 'body', 'image', 'created_at'])
+                ->with('user:id,name,profile_photo')
+                ->withCount(['likes', 'comments'])
+                ->latest()
+                ->latest('id')
+                ->limit(4)
+                ->get()
+                ->map(CommunityPresenter::postPreview(...)),
             'belowNavbarBanners' => Banner::forSlot(BannerPosition::HomeBelowNavbar),
             'heroBelowBanners' => Banner::forSlot(BannerPosition::HomeHeroBelow),
             'sidebarBanners' => Banner::forSlot(BannerPosition::HomeSidebar),

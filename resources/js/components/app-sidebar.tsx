@@ -2,7 +2,6 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     Award,
     Calendar,
-    CreditCard,
     Crown,
     FileText,
     Folder,
@@ -31,6 +30,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as communityFeed } from '@/routes/community';
 import type { NavItem } from '@/types';
 import AppLogo from './app-logo';
 
@@ -49,16 +49,6 @@ const mainNavItems: NavItem[] = [
         title: 'Redeem Points',
         href: '/redemptions',
         icon: Gift,
-    },
-    {
-        title: 'KTA Digital',
-        href: '/kta',
-        icon: CreditCard,
-    },
-    {
-        title: 'Member & Upgrade',
-        href: '/dashboard/membership',
-        icon: Crown,
     },
 ];
 
@@ -147,7 +137,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link href={auth.user.can_access_editorial ? dashboard() : communityFeed()} prefetch>
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -156,7 +146,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={[
+                    { title: 'Grapadi Circle', href: communityFeed(), icon: Users },
+                    ...(auth.user.can_access_editorial ? mainNavItems : []),
+                ]} />
                 {isAdmin && (
                     <NavMain items={adminNavItems} label="Administration" />
                 )}

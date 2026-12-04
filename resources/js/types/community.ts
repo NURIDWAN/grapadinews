@@ -72,6 +72,21 @@ export interface CommunityPostItem {
     comments: CommunityComment[];
 }
 
+export type CommunityPostPreview = Pick<
+    CommunityPostItem,
+    | 'id'
+    | 'title'
+    | 'type_label'
+    | 'image_url'
+    | 'created_at'
+    | 'created_at_human'
+    | 'likes_count'
+    | 'comments_count'
+> & {
+    excerpt: string;
+    author: Pick<CommunityMember, 'id' | 'name' | 'profile_photo_url'>;
+};
+
 export interface CommunityGroupSummary {
     id: number;
     name: string;
@@ -121,4 +136,11 @@ export interface CommunitySidebarProps {
     upcomingEvents: CommunityEventSummary[];
     popularGroups: CommunityGroupSummary[];
     allGroups: { id: number; name: string; slug: string }[];
+}
+
+export interface CommunityWorkspaceProps extends CommunitySidebarProps {
+    monthlyPrice: number;
+    freePostQuota: number;
+    hasPendingUpgrade: boolean;
+    [key: string]: unknown;
 }

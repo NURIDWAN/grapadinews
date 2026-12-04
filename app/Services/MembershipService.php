@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 class MembershipService
 {
-    public const int FREE_POST_QUOTA = 5;
+    public const int FREE_POST_QUOTA = 10;
 
     public const int PREMIUM_MONTHLY_PRICE = 10000;
 
@@ -56,13 +56,24 @@ class MembershipService
         return (int) $user->free_posts_used < self::FREE_POST_QUOTA;
     }
 
-    public static function consumePostQuota(User $user): void
+    public static function consumePostQuota(User $user): bool
     {
         if (self::hasActivePremium($user)) {
-            return;
+            return true;
         }
 
-        $user->increment('free_posts_used');
+        return User::query()
+            ->whereKey($user->id)
+            ->where('free_posts_used', '<', self::FREE_POST_QUOTA)
+            ->increment('free_posts_used') === 1;
+    }
+
+    public static function quotaExceededMessage(): string
+    {
+        return sprintf(
+            'Kuota %d posting gratis komunitas Anda telah habis. Aktifkan Premium untuk terus memposting.',
+            self::FREE_POST_QUOTA,
+        );
     }
 
     public static function activatePremium(User $user, int $months = 1, MembershipTier $tier = MembershipTier::Pro): void

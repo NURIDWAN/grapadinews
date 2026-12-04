@@ -121,6 +121,7 @@ export default function AdminUsersIndex({
                             <SelectItem value="all">All Roles</SelectItem>
                             <SelectItem value="admin">Admin</SelectItem>
                             <SelectItem value="editor">Editor</SelectItem>
+                            <SelectItem value="community_member">Anggota komunitas</SelectItem>
                             <SelectItem value="contributor">
                                 Contributor
                             </SelectItem>
@@ -164,7 +165,7 @@ export default function AdminUsersIndex({
                                                 <td className="p-4 align-middle">
                                                     <div className="flex flex-wrap gap-1">
                                                         {user.roles.map((role) => (
-                                                            <Badge key={role} variant="secondary">{role}</Badge>
+                                                            <Badge key={role} variant="secondary">{role === 'community_member' ? 'Anggota komunitas' : role}</Badge>
                                                         ))}
                                                     </div>
                                                 </td>

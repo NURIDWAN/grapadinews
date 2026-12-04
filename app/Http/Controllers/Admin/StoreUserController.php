@@ -16,7 +16,7 @@ class StoreUserController extends Controller
     public function create(): Response
     {
         return Inertia::render('admin/users/create', [
-            'roles' => ['admin', 'editor', 'contributor'],
+            'roles' => User::ACCOUNT_ROLES,
         ]);
     }
 

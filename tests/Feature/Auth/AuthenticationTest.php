@@ -12,6 +12,7 @@ test('login screen can be rendered', function () {
 
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
+    $user->syncRoles(User::AUTHOR_ROLE);
 
     $response = $this->post(route('login.store'), [
         'email' => $user->email,
@@ -20,6 +21,26 @@ test('users can authenticate using the login screen', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('community modal login receives validation errors and signs in through Fortify JSON', function () {
+    $user = User::factory()->create();
+
+    $this->postJson(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ])->assertUnprocessable()->assertJsonValidationErrors('email');
+
+    $this->assertGuest();
+
+    $this->postJson(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+        'remember' => '1',
+    ])->assertOk()->assertJsonPath('two_factor', false);
+
+    $this->assertAuthenticatedAs($user);
+    $this->get(route('community.events.index'))->assertOk();
 });
 
 test('users with two factor enabled are redirected to two factor challenge', function () {

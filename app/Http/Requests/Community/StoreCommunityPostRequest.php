@@ -49,7 +49,7 @@ class StoreCommunityPostRequest extends FormRequest
                 if ($user !== null && ! MembershipService::canCreateCommunityPost($user)) {
                     $validator->errors()->add(
                         'quota',
-                        'Kuota 5 posting gratis Anda telah habis. Upgrade ke Premium Member (Rp10.000/bulan) untuk terus memposting.',
+                        MembershipService::quotaExceededMessage(),
                     );
                 }
             },

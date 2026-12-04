@@ -8,8 +8,9 @@ use App\Http\Requests\Community\StoreCommunityPostRequest;
 use App\Models\CommunityPost;
 use App\Services\MembershipService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class CommunityPostController extends Controller
 {
@@ -39,19 +40,27 @@ class CommunityPostController extends Controller
         $allowedTags = '<p><br><strong><b><em><i><u><s><h2><h3><h4><ul><ol><li><blockquote><a><img><code><pre>';
         $sanitizedBody = strip_tags((string) $validated['body'], $allowedTags);
 
-        DB::transaction(function () use ($user, $validated, $tags, $imagePath, $sanitizedBody): void {
-            $user->communityPosts()->create([
-                'type' => $validated['type'],
-                'opportunity_category' => $validated['opportunity_category'] ?? null,
-                'title' => $validated['title'] ?? null,
-                'body' => $sanitizedBody,
-                'community_group_id' => $validated['community_group_id'] ?? null,
-                'tags' => $tags,
-                'image' => $imagePath,
-            ]);
+        try {
+            $user->getConnection()->transaction(function () use ($user, $validated, $tags, $imagePath, $sanitizedBody): void {
+                if (! MembershipService::consumePostQuota($user)) {
+                    throw ValidationException::withMessages(['quota' => MembershipService::quotaExceededMessage()]);
+                }
 
-            MembershipService::consumePostQuota($user);
-        });
+                $user->communityPosts()->create([
+                    'type' => $validated['type'],
+                    'opportunity_category' => $validated['opportunity_category'] ?? null,
+                    'title' => $validated['title'] ?? null,
+                    'body' => $sanitizedBody,
+                    'community_group_id' => $validated['community_group_id'] ?? null,
+                    'tags' => $tags,
+                    'image' => $imagePath,
+                ]);
+            });
+        } catch (Throwable $exception) {
+            ImageHelper::delete($imagePath);
+
+            throw $exception;
+        }
 
         return back()->with('success', 'Postingan berhasil dibagikan ke komunitas.');
     }

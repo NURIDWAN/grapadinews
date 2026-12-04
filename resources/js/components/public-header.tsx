@@ -2,6 +2,10 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { Menu, Search, X, Loader2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import {
+    CommunityActionButton,
+    CommunityRegisterButton,
+} from '@/components/community/community-auth';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -9,6 +13,8 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
+import { dashboard } from '@/routes';
+import type { Category, User } from '@/types';
 
 interface SearchResult {
     id: number;
@@ -185,11 +191,12 @@ function SearchOverlay({ onClose }: { onClose: () => void }) {
 }
 
 export default function PublicHeader() {
-    const { auth, navCategories, webSettings } = usePage().props as unknown as {
-        auth: any;
-        navCategories: any[];
+    const { auth, navCategories, webSettings } = usePage<{
+        auth: { user: User | null };
+        navCategories: Category[];
         webSettings: { site_name: string; site_logo: string | null };
-    };
+    }>().props;
+    const canAccessEditorial = auth.user?.can_access_editorial === true;
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -307,10 +314,10 @@ export default function PublicHeader() {
                                             Community
                                         </Link>
                                     </nav>
-                                    <div className="border-t border-gray-800 p-4">
-                                        {auth.user ? (
+                                    {canAccessEditorial && (
+                                        <div className="border-t border-gray-800 p-4">
                                             <Link
-                                                href="/dashboard"
+                                                href={dashboard()}
                                                 className="block w-full rounded-md bg-amber-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-amber-700"
                                                 onClick={() =>
                                                     setIsMobileMenuOpen(false)
@@ -318,33 +325,24 @@ export default function PublicHeader() {
                                             >
                                                 Dashboard
                                             </Link>
-                                        ) : (
-                                            <div className="flex gap-2">
-                                                <Link
-                                                    href="/login"
-                                                    className="flex-1 rounded-md border border-amber-600 px-4 py-2 text-center text-sm font-medium text-amber-500 hover:bg-amber-600/10"
-                                                    onClick={() =>
-                                                        setIsMobileMenuOpen(
-                                                            false,
-                                                        )
-                                                    }
-                                                >
-                                                    Masuk
-                                                </Link>
-                                                <Link
-                                                    href="/register"
-                                                    className="flex-1 rounded-md bg-amber-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-amber-700"
-                                                    onClick={() =>
-                                                        setIsMobileMenuOpen(
-                                                            false,
-                                                        )
-                                                    }
-                                                >
-                                                    Ikut Menulis
-                                                </Link>
-                                            </div>
-                                        )}
-                                    </div>
+                                        </div>
+                                    )}
+                                    {!auth.user && (
+                                        <div className="flex gap-2 border-t border-gray-800 p-4">
+                                            <CommunityActionButton
+                                                className="flex-1 rounded-md border border-amber-600 px-4 py-2 text-center text-sm font-medium text-amber-500 hover:bg-amber-600/10"
+                                                onClick={() => setIsMobileMenuOpen(false)}
+                                            >
+                                                Masuk
+                                            </CommunityActionButton>
+                                            <CommunityRegisterButton
+                                                className="flex-1 rounded-md bg-amber-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-amber-700"
+                                                onClick={() => setIsMobileMenuOpen(false)}
+                                            >
+                                                Daftar
+                                            </CommunityRegisterButton>
+                                        </div>
+                                    )}
                                 </SheetContent>
                             </Sheet>
                         </div>
@@ -409,34 +407,23 @@ export default function PublicHeader() {
                         </Button>
 
                         <div className="hidden sm:flex sm:items-center sm:gap-2">
-                            {auth.user ? (
-                                <Link href="/dashboard">
-                                    <Button
-                                        size="sm"
-                                        className="bg-amber-600 text-white hover:bg-amber-700"
-                                    >
-                                        Dashboard
-                                    </Button>
-                                </Link>
-                            ) : (
+                            {canAccessEditorial && (
+                                <Button
+                                    asChild
+                                    size="sm"
+                                    className="bg-amber-600 text-white hover:bg-amber-700"
+                                >
+                                    <Link href={dashboard()}>Dashboard</Link>
+                                </Button>
+                            )}
+                            {!auth.user && (
                                 <>
-                                    <Link href="/login">
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="text-gray-300 hover:bg-white/10 hover:text-white"
-                                        >
-                                            Masuk
-                                        </Button>
-                                    </Link>
-                                    <Link href="/register">
-                                        <Button
-                                            size="sm"
-                                            className="bg-amber-600 text-white hover:bg-amber-700"
-                                        >
-                                            Ikut Menulis
-                                        </Button>
-                                    </Link>
+                                    <CommunityActionButton className="inline-flex h-9 items-center justify-center rounded-lg px-3 text-sm font-medium text-gray-300 transition-colors hover:bg-white/10 hover:text-white">
+                                        Masuk
+                                    </CommunityActionButton>
+                                    <CommunityRegisterButton className="inline-flex h-9 items-center justify-center rounded-lg bg-amber-500 px-4 text-sm font-semibold text-[#17120a] shadow-sm transition-colors hover:bg-amber-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
+                                        Daftar
+                                    </CommunityRegisterButton>
                                 </>
                             )}
                         </div>

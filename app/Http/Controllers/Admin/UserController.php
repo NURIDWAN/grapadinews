@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Http\Requests\Admin\UpdateUserRoleRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Http\Requests\Admin\UpdateUserRequest;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -75,16 +76,13 @@ class UserController extends Controller
         ]);
     }
 
-    public function updateRole(Request $request, User $user): RedirectResponse
+    public function updateRole(UpdateUserRoleRequest $request, User $user): RedirectResponse
     {
-        $request->validate([
-            'role' => ['required', 'string', 'in:admin,contributor'],
-        ]);
-
-        $user->syncRoles([$request->input('role')]);
+        $role = $request->validated('role');
+        $user->assignRole($role);
 
         return redirect()->back()
-            ->with('success', "User role updated to {$request->input('role')}.");
+            ->with('success', "User role updated to {$role}.");
     }
 
     public function edit(User $user): Response
@@ -94,9 +92,9 @@ class UserController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'role' => $user->roles->first()?->name ?? 'contributor',
+                'role' => $user->getRoleNames()->first(fn (string $role): bool => in_array($role, User::EDITORIAL_ROLES, true)) ?? User::COMMUNITY_ROLE,
             ],
-            'roles' => ['admin', 'editor', 'contributor'],
+            'roles' => User::ACCOUNT_ROLES,
         ]);
     }
 
@@ -114,7 +112,7 @@ class UserController extends Controller
         }
 
         $user->save();
-        $user->syncRoles([$validated['role']]);
+        $user->assignRole($validated['role']);
 
         return redirect()->route('admin.users.index')
             ->with('success', 'User updated successfully.');

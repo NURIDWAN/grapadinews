@@ -43,7 +43,13 @@ it('allows admin to update user role', function () {
     ]);
 
     $response->assertRedirect();
-    expect($user->fresh()->hasRole('admin'))->toBeTrue();
+    expect($user->fresh()->hasAllRoles(['admin', User::COMMUNITY_ROLE]))->toBeTrue();
+
+    $this->patch(route('admin.users.update-role', $user), [
+        'role' => User::COMMUNITY_ROLE,
+    ])->assertRedirect();
+
+    expect($user->fresh()->getRoleNames()->all())->toBe([User::COMMUNITY_ROLE]);
 });
 
 it('forbids non-admin users from accessing user management', function () {

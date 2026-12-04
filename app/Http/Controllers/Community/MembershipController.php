@@ -39,45 +39,8 @@ class MembershipController extends Controller
                 ->all()
             : [];
 
-        $hasPendingUpgrade = $viewer
-            ? $viewer->membershipUpgrades()->where('status', 'pending')->exists()
-            : false;
-
         return Inertia::render('community/membership', [
             ...CommunityPresenter::sidebarData($viewer),
-            'monthlyPrice' => MembershipService::PREMIUM_MONTHLY_PRICE,
-            'freePostQuota' => MembershipService::FREE_POST_QUOTA,
-            'hasPendingUpgrade' => $hasPendingUpgrade,
-            'upgrades' => $upgrades,
-        ]);
-    }
-
-    public function dashboard(Request $request): Response
-    {
-        $user = $request->user();
-
-        $upgrades = $user->membershipUpgrades()
-            ->latest()
-            ->take(10)
-            ->get()
-            ->map(fn (MembershipUpgrade $upgrade) => [
-                'id' => $upgrade->id,
-                'duration_months' => $upgrade->duration_months,
-                'amount' => $upgrade->amount,
-                'status' => $upgrade->status,
-                'notes' => $upgrade->notes,
-                'admin_note' => $upgrade->admin_note,
-                'payment_proof_url' => $upgrade->payment_proof ? asset('storage/'.$upgrade->payment_proof) : null,
-                'created_at_formatted' => $upgrade->created_at->translatedFormat('d M Y, H:i'),
-            ])
-            ->values()
-            ->all();
-
-        return Inertia::render('member/membership', [
-            'member' => CommunityPresenter::memberSummary($user, $user),
-            'monthlyPrice' => MembershipService::PREMIUM_MONTHLY_PRICE,
-            'freePostQuota' => MembershipService::FREE_POST_QUOTA,
-            'hasPendingUpgrade' => $user->membershipUpgrades()->where('status', 'pending')->exists(),
             'upgrades' => $upgrades,
         ]);
     }
@@ -110,11 +73,6 @@ class MembershipController extends Controller
             'notes' => $validated['notes'] ?? null,
             'status' => 'pending',
         ]);
-
-        if ($request->boolean('from_dashboard')) {
-            return to_route('dashboard.membership')
-                ->with('success', 'Pengajuan upgrade Premium Member berhasil dikirim. Menunggu verifikasi admin.');
-        }
 
         return to_route('community.membership.index')
             ->with('success', 'Pengajuan upgrade Premium Member berhasil dikirim. Menunggu verifikasi admin.');

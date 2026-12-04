@@ -1,6 +1,8 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import type { CommunitySidebarProps } from '@/types/community';
+import { useCommunityLogin } from '@/components/community/community-auth';
+import { index as events, rsvp } from '@/routes/community/events';
 import type { User } from '@/types';
+import type { CommunitySidebarProps } from '@/types/community';
 
 export default function RightSidebar({
     peopleToConnect,
@@ -12,10 +14,11 @@ export default function RightSidebar({
     'peopleToConnect' | 'featuredOpportunities' | 'upcomingEvents' | 'popularGroups'
 >) {
     const { auth } = usePage<{ auth: { user: User | null } }>().props;
+    const openLogin = useCommunityLogin();
 
     const handleFollow = (memberId: number) => {
         if (!auth.user) {
-            router.visit('/login');
+            openLogin();
             return;
         }
         router.post(`/community/members/${memberId}/follow`, {}, { preserveScroll: true });
@@ -23,17 +26,26 @@ export default function RightSidebar({
 
     const handleJoinGroup = (slug: string) => {
         if (!auth.user) {
-            router.visit('/login');
+            openLogin();
             return;
         }
         router.post(`/community/groups/${slug}/join`, {}, { preserveScroll: true });
+    };
+
+    const handleRsvp = (slug: string) => {
+        if (!auth.user) {
+            openLogin();
+            return;
+        }
+
+        router.post(rsvp.url(slug), {}, { preserveScroll: true });
     };
 
     return (
         <aside className="space-y-3.5">
             <section className="rounded-[13px] border border-[#26313e] bg-[#111720] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-[#f2f5f8]">People to Connect</h3>
+                    <h3 className="text-xs font-bold text-[#f2f5f8]">Networking · Kenali anggota</h3>
                     <Link href="/community/members" className="text-[10px] font-extrabold text-[#ff8a00] hover:underline">
                         Lihat semua
                     </Link>
@@ -88,12 +100,12 @@ export default function RightSidebar({
 
             <section className="rounded-[13px] border border-[#26313e] bg-[#111720] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-[#f2f5f8]">Business Opportunities</h3>
+                    <h3 className="text-xs font-bold text-[#f2f5f8]">Peluang kolaborasi</h3>
                     <Link
                         href="/community?type=opportunity"
                         className="text-[10px] font-extrabold text-[#ff8a00] hover:underline"
                     >
-                        Explore ↗
+                        Jelajahi ↗
                     </Link>
                 </div>
                 {featuredOpportunities.length > 0 ? (
@@ -123,18 +135,17 @@ export default function RightSidebar({
 
             <section className="rounded-[13px] border border-[#26313e] bg-[#111720] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-[#f2f5f8]">Upcoming Events</h3>
-                    <Link href="/community/events" className="text-[10px] font-extrabold text-[#ff8a00] hover:underline">
-                        Calendar
+                    <h3 className="text-xs font-bold text-[#f2f5f8]">Program komunitas</h3>
+                    <Link href={events()} className="text-[10px] font-extrabold text-[#ff8a00] hover:underline">
+                        Agenda
                     </Link>
                 </div>
                 {upcomingEvents.length > 0 ? (
                     <div className="divide-y divide-[#26313d]">
                         {upcomingEvents.map((event) => (
-                            <Link
+                            <div
                                 key={event.id}
-                                href="/community/events"
-                                className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0 hover:opacity-90"
+                                className="flex items-center gap-2 py-2.5 first:pt-0 last:pb-0"
                             >
                                 <div className="w-10 shrink-0 rounded-lg bg-[#202b37] p-1.5 text-center">
                                     <b className="block text-sm leading-none font-extrabold text-[#ff8a00]">
@@ -143,12 +154,23 @@ export default function RightSidebar({
                                     <small className="text-[8px] font-bold text-[#c0cbd6]">{event.month}</small>
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <h4 className="truncate text-[11px] font-bold text-[#f2f5f8]">{event.title}</h4>
+                                    <Link href={events()} className="block truncate text-[11px] font-bold text-[#f2f5f8] hover:text-[#ffad49]">
+                                        {event.title}
+                                    </Link>
                                     <p className="truncate text-[10px] text-[#8e9baa]">
                                         {event.location_or_link || `${event.event_type} · ${event.time}`}
                                     </p>
                                 </div>
-                            </Link>
+                                <button
+                                    type="button"
+                                    aria-label={event.is_attending ? `Batalkan RSVP ${event.title}` : `RSVP ${event.title}`}
+                                    aria-pressed={event.is_attending}
+                                    onClick={() => handleRsvp(event.slug)}
+                                    className="shrink-0 rounded-md border border-[#344252] bg-[#18232e] px-2 py-1.5 text-[10px] font-bold text-[#ffad49] hover:border-[#ff8a00] aria-pressed:border-emerald-400/40 aria-pressed:bg-[#103026] aria-pressed:text-emerald-300"
+                                >
+                                    {event.is_attending ? 'Ikut' : 'RSVP'}
+                                </button>
+                            </div>
                         ))}
                     </div>
                 ) : (
@@ -158,7 +180,7 @@ export default function RightSidebar({
 
             <section className="rounded-[13px] border border-[#26313e] bg-[#111720] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-[#f2f5f8]">Popular Groups</h3>
+                    <h3 className="text-xs font-bold text-[#f2f5f8]">Grup populer</h3>
                     <Link href="/community/groups" className="text-[10px] font-extrabold text-[#ff8a00] hover:underline">
                         All groups
                     </Link>

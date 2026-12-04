@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
+import { csrfHeader } from '@/lib/csrf';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const base64 = (base64String + padding)
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
     const rawData = window.atob(base64);
     const outputArray = new Uint8Array(rawData.length);
     for (let i = 0; i < rawData.length; ++i) {
@@ -18,16 +21,26 @@ interface UsePushNotificationReturn {
     subscribe: () => Promise<void>;
     unsubscribe: () => Promise<void>;
     loading: boolean;
+    error: string | null;
 }
 
-export function usePushNotification(vapidPublicKey: string): UsePushNotificationReturn {
+export function usePushNotification(
+    vapidPublicKey: string,
+): UsePushNotificationReturn {
     const [isSupported, setIsSupported] = useState(false);
     const [isSubscribed, setIsSubscribed] = useState(false);
-    const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>('unsupported');
+    const [permission, setPermission] = useState<
+        NotificationPermission | 'unsupported'
+    >('unsupported');
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        if (
+            !('serviceWorker' in navigator) ||
+            !('PushManager' in window) ||
+            !('Notification' in window)
+        ) {
             return;
         }
 
@@ -48,6 +61,7 @@ export function usePushNotification(vapidPublicKey: string): UsePushNotification
         }
 
         setLoading(true);
+        setError(null);
 
         try {
             const perm = await Notification.requestPermission();
@@ -59,34 +73,46 @@ export function usePushNotification(vapidPublicKey: string): UsePushNotification
             }
 
             // Register service worker if not already
-            const registration = await navigator.serviceWorker.register('/sw.js');
+            const registration =
+                await navigator.serviceWorker.register('/sw.js');
             await navigator.serviceWorker.ready;
 
-            const subscription = await registration.pushManager.subscribe({
-                userVisibleOnly: true,
-                applicationServerKey: urlBase64ToUint8Array(vapidPublicKey).buffer as ArrayBuffer,
-            });
+            const subscription =
+                (await registration.pushManager.getSubscription()) ??
+                (await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(vapidPublicKey)
+                        .buffer as ArrayBuffer,
+                }));
 
             const subJson = subscription.toJSON();
 
             // Send to backend
-            await fetch('/push/subscribe', {
+            const response = await fetch('/push/subscribe', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '',
+                    ...csrfHeader(),
                 },
                 body: JSON.stringify({
                     endpoint: subJson.endpoint,
                     keys: subJson.keys,
                     content_encoding:
-                        (subJson as { contentEncoding?: string }).contentEncoding ?? 'aesgcm',
+                        (subJson as { contentEncoding?: string })
+                            .contentEncoding ?? 'aesgcm',
                 }),
             });
+
+            if (!response.ok) {
+                throw new Error(
+                    `Push subscription returned ${response.status}`,
+                );
+            }
 
             setIsSubscribed(true);
         } catch (error) {
             console.error('Failed to subscribe:', error);
+            setError('Notifikasi gagal diaktifkan. Coba lagi.');
         } finally {
             setLoading(false);
         }
@@ -98,23 +124,30 @@ export function usePushNotification(vapidPublicKey: string): UsePushNotification
         }
 
         setLoading(true);
+        setError(null);
 
         try {
             const registration = await navigator.serviceWorker.ready;
-            const subscription = await registration.pushManager.getSubscription();
+            const subscription =
+                await registration.pushManager.getSubscription();
 
             if (subscription) {
-                await fetch('/push/unsubscribe', {
+                const response = await fetch('/push/unsubscribe', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN':
-                            document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '',
+                        ...csrfHeader(),
                     },
                     body: JSON.stringify({
                         endpoint: subscription.endpoint,
                     }),
                 });
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Push unsubscription returned ${response.status}`,
+                    );
+                }
 
                 await subscription.unsubscribe();
             }
@@ -122,6 +155,7 @@ export function usePushNotification(vapidPublicKey: string): UsePushNotification
             setIsSubscribed(false);
         } catch (error) {
             console.error('Failed to unsubscribe:', error);
+            setError('Notifikasi gagal dinonaktifkan. Coba lagi.');
         } finally {
             setLoading(false);
         }
@@ -134,5 +168,6 @@ export function usePushNotification(vapidPublicKey: string): UsePushNotification
         subscribe,
         unsubscribe,
         loading,
+        error,
     };
 }

@@ -1,20 +1,23 @@
 <?php
 
 use App\Enums\MembershipTier;
+use App\Enums\PostStatus;
+use App\Models\Category;
 use App\Models\CommunityPost;
+use App\Models\Post;
 use App\Models\User;
 use App\Services\MembershipService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 
-test('new free member has 5 initial posting quota and can post up to 5 times', function () {
+test('new free member can publish 10 community posts', function () {
     $user = User::factory()->create([
         'membership_tier' => MembershipTier::Free,
     ]);
 
-    expect(MembershipService::remainingFreePosts($user))->toBe(5)
+    expect(MembershipService::remainingFreePosts($user))->toBe(10)
         ->and(MembershipService::canCreateCommunityPost($user))->toBeTrue();
 
-    for ($i = 1; $i <= 5; $i++) {
+    for ($i = 1; $i <= 10; $i++) {
         $this->actingAs($user)
             ->post(route('community.posts.store'), [
                 'type' => 'general',
@@ -24,37 +27,37 @@ test('new free member has 5 initial posting quota and can post up to 5 times', f
     }
 
     $user->refresh();
-    expect($user->free_posts_used)->toBe(5)
+    expect($user->free_posts_used)->toBe(10)
         ->and(MembershipService::remainingFreePosts($user))->toBe(0)
         ->and(MembershipService::canCreateCommunityPost($user))->toBeFalse();
 });
 
-test('free member 6th post is locked and rejected', function () {
+test('a free member cannot publish an eleventh community post', function () {
     $user = User::factory()->create([
         'membership_tier' => MembershipTier::Free,
-        'free_posts_used' => 5,
+        'free_posts_used' => 10,
     ]);
 
     $this->actingAs($user)
         ->post(route('community.posts.store'), [
             'type' => 'general',
-            'body' => 'Postingan ke-6 harus terkunci',
+            'body' => 'Postingan ke-11 harus terkunci',
         ])
         ->assertSessionHasErrors('quota');
 
     expect(CommunityPost::where('user_id', $user->id)->count())->toBe(0);
 });
 
-test('deleting an old post does not reset initial 5-post free quota', function () {
+test('deleting a community post does not reset the free quota', function () {
     $user = User::factory()->create([
         'membership_tier' => MembershipTier::Free,
-        'free_posts_used' => 4,
+        'free_posts_used' => 9,
     ]);
 
     $this->actingAs($user)
         ->post(route('community.posts.store'), [
             'type' => 'general',
-            'body' => 'Postingan ke-5',
+            'body' => 'Postingan ke-10',
         ])
         ->assertRedirect();
 
@@ -65,7 +68,7 @@ test('deleting an old post does not reset initial 5-post free quota', function (
         ->assertRedirect();
 
     $user->refresh();
-    expect($user->free_posts_used)->toBe(5)
+    expect($user->free_posts_used)->toBe(10)
         ->and(MembershipService::canCreateCommunityPost($user))->toBeFalse();
 
     $this->actingAs($user)
@@ -76,10 +79,10 @@ test('deleting an old post does not reset initial 5-post free quota', function (
         ->assertSessionHasErrors('quota');
 });
 
-test('active premium member can post beyond 5 posts without quota limit', function () {
+test('active premium member can post after using all 10 free posts', function () {
     $user = User::factory()->create([
         'membership_tier' => MembershipTier::Pro,
-        'free_posts_used' => 5,
+        'free_posts_used' => 10,
         'membership_expires_at' => now()->addMonth(),
     ]);
 
@@ -91,11 +94,41 @@ test('active premium member can post beyond 5 posts without quota limit', functi
             'type' => 'opportunity',
             'opportunity_category' => 'business',
             'title' => 'Promosi Usaha Premium',
-            'body' => 'Postingan ke-6 berhasil untuk Premium Member.',
+            'body' => 'Postingan ke-11 berhasil untuk Premium Member.',
         ])
         ->assertRedirect();
 
     expect(CommunityPost::where('user_id', $user->id)->count())->toBe(1);
+});
+
+test('a stale member record cannot consume the last available quota twice', function () {
+    $user = User::factory()->create(['free_posts_used' => 9]);
+    $staleUser = $user->fresh();
+
+    expect(MembershipService::consumePostQuota($user))->toBeTrue()
+        ->and(MembershipService::consumePostQuota($staleUser))->toBeFalse()
+        ->and($user->fresh()->free_posts_used)->toBe(10);
+});
+
+test('a contributor can submit an eleventh article after exhausting the community quota', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+    $writer = User::factory()->create(['free_posts_used' => 10])->assignRole('contributor');
+    $category = Category::factory()->create();
+    Post::factory()->for($writer, 'user')->count(10)->create(['category_id' => $category->id]);
+
+    expect(MembershipService::canCreateCommunityPost($writer))->toBeFalse();
+
+    $this->actingAs($writer)
+        ->post(route('posts.store'), [
+            'title' => 'Artikel Kesebelas',
+            'body' => 'Artikel ini diajukan untuk peninjauan redaksi.',
+            'category_id' => $category->id,
+            'status' => PostStatus::Pending->value,
+        ])
+        ->assertRedirectToRoute('posts.index');
+
+    expect($writer->posts()->count())->toBe(11)
+        ->and($writer->fresh()->free_posts_used)->toBe(10);
 });
 
 test('rich editor empty html is rejected and unsafe tags are stripped on store', function () {
@@ -125,7 +158,7 @@ test('rich editor empty html is rejected and unsafe tags are stripped on store',
 test('expired premium member falls back to free quota check', function () {
     $user = User::factory()->create([
         'membership_tier' => MembershipTier::Pro,
-        'free_posts_used' => 5,
+        'free_posts_used' => 10,
         'membership_expires_at' => now()->subDay(),
     ]);
 
@@ -138,7 +171,7 @@ test('admin user is automatically active premium without quota limits', function
 
     $admin = User::factory()->create([
         'membership_tier' => MembershipTier::Free,
-        'free_posts_used' => 5,
+        'free_posts_used' => 10,
         'membership_expires_at' => null,
     ]);
     $admin->assignRole('admin');
@@ -156,6 +189,6 @@ test('admin user is automatically active premium without quota limits', function
         ->assertRedirect();
 
     $admin->refresh();
-    expect($admin->free_posts_used)->toBe(5)
+    expect($admin->free_posts_used)->toBe(10)
         ->and(CommunityPost::where('user_id', $admin->id)->count())->toBe(1);
 });

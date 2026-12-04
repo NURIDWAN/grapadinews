@@ -63,11 +63,7 @@ class KtaController extends Controller
 
         $user->save();
 
-        if ($request->boolean('from_dashboard')) {
-            return to_route('dashboard')->with('success', 'Pengaturan member berhasil diperbarui.');
-        }
-
-        return to_route('kta.show')->with('success', 'Data KTA Digital berhasil diperbarui.');
+        return to_route('community.kta.show')->with('success', 'Data KTA Digital berhasil diperbarui.');
     }
 
     public function verify(string $memberNumber): Response

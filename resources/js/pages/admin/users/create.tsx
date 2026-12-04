@@ -158,10 +158,7 @@ export default function CreateUser({ roles, errors }: CreateUserProps) {
                                                     key={role}
                                                     value={role}
                                                 >
-                                                    {role
-                                                        .charAt(0)
-                                                        .toUpperCase() +
-                                                        role.slice(1)}
+                                                    {role === 'community_member' ? 'Anggota komunitas' : role.charAt(0).toUpperCase() + role.slice(1)}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>

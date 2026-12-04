@@ -1,10 +1,12 @@
 <?php
 
 use App\Enums\CommunityPostType;
+use App\Enums\MembershipTier;
 use App\Enums\OpportunityCategory;
 use App\Models\CommunityGroup;
 use App\Models\CommunityPost;
 use App\Models\User;
+use App\Services\MembershipService;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -25,6 +27,114 @@ test('guests and members can view community feed', function () {
         ->assertInertia(fn ($page) => $page
             ->component('community/index')
             ->has('posts.data', 1)
+            ->where('viewerProfile', null)
+            ->where('hasPendingUpgrade', false)
+            ->where('monthlyPrice', MembershipService::PREMIUM_MONTHLY_PRICE)
+            ->where('freePostQuota', MembershipService::FREE_POST_QUOTA)
+        );
+});
+
+test('the redesigned feed exposes actual quota and pending upgrade status', function () {
+    $member = User::factory()->create(['free_posts_used' => 2]);
+    $member->membershipUpgrades()->create([
+        'target_tier' => MembershipTier::Pro,
+        'duration_months' => 1,
+        'amount' => MembershipService::PREMIUM_MONTHLY_PRICE,
+        'status' => 'pending',
+    ]);
+
+    $this->actingAs($member)->get(route('community.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('viewerProfile.free_posts_used', 2)
+            ->where('viewerProfile.remaining_free_posts', MembershipService::FREE_POST_QUOTA - 2)
+            ->where('hasPendingUpgrade', true)
+        );
+});
+
+test('community feed uses the active membership tier for premium promotion', function (int $daysUntilExpiry, bool $isPremium, MembershipTier $tier) {
+    $member = User::factory()->create([
+        'membership_tier' => MembershipTier::Pro,
+        'membership_expires_at' => now()->addDays($daysUntilExpiry),
+    ]);
+
+    $this->actingAs($member)->get(route('community.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('viewerProfile.is_premium', $isPremium)
+            ->where('viewerProfile.membership_tier', $tier->value)
+            ->where('hasPendingUpgrade', false)
+        );
+})->with([
+    'active premium' => [15, true, MembershipTier::Pro],
+    'expired premium' => [-1, false, MembershipTier::Free],
+]);
+
+test('the community compose link prompts guests to sign in and opens the composer for members', function () {
+    $composeUrl = route('community.index', ['compose' => 1]);
+
+    $this->get($composeUrl)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('composeRequested', false)
+            ->where('guestComposeRequested', true)
+        );
+
+    $this->actingAs(User::factory()->create())->get($composeUrl)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('composeRequested', true)
+            ->where('guestComposeRequested', false)
+        );
+});
+
+test('feed search can narrow a category to matching visible posts', function () {
+    CommunityPost::factory()->opportunity('property')->create(['title' => 'Kemitraan Gudang']);
+    CommunityPost::factory()->opportunity('investment')->create(['title' => 'Investasi Gudang']);
+    CommunityPost::factory()->opportunity('property')->create(['title' => 'Ruko Komersial']);
+    CommunityPost::factory()->opportunity('property')->create(['title' => 'Gudang Tersembunyi', 'is_hidden' => true]);
+
+    $this->get(route('community.index', ['type' => 'opportunity', 'category' => 'property', 'search' => 'Gudang']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('filters.search', 'Gudang')
+            ->where('filters.category', 'property')
+            ->has('posts.data', 1)
+            ->where('posts.data.0.title', 'Kemitraan Gudang')
+        );
+});
+
+test('a homepage preview link opens only the selected visible community post', function () {
+    $post = CommunityPost::factory()->create();
+    CommunityPost::factory()->create();
+
+    $url = route('community.index', ['post' => $post->id]);
+
+    $this->get($url)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('filters.post', $post->id)
+            ->has('posts.data', 1)
+            ->where('posts.data.0.id', $post->id)
+        );
+
+    $post->update(['is_hidden' => true]);
+
+    $this->get($url)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->has('posts.data', 0));
+});
+
+test('the promotion filter groups business product and property opportunities', function () {
+    foreach (['business', 'product_service', 'property', 'partnership'] as $category) {
+        CommunityPost::factory()->opportunity($category)->create();
+    }
+
+    $this->get(route('community.index', ['type' => 'opportunity', 'category' => 'promotion']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('filters.category', 'promotion')
+            ->where('posts.data', fn ($posts) => $posts->pluck('opportunity_category')->sort()->values()->all() === ['business', 'product_service', 'property'])
         );
 });
 

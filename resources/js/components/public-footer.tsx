@@ -34,7 +34,11 @@ const socialIcons: Record<string, React.ReactNode> = {
     ),
 };
 
-export default function PublicFooter() {
+export default function PublicFooter({
+    brand,
+}: {
+    brand?: { name: string; href: string; description: string };
+}) {
     const { webSettings, navCategories } = usePage().props as {
         webSettings?: {
             site_name: string;
@@ -72,10 +76,12 @@ export default function PublicFooter() {
         },
     ].filter((link) => link.url);
 
-    const siteName = webSettings?.site_name || 'GrapadiNews';
+    const siteName = brand?.name ?? (webSettings?.site_name || 'GrapadiNews');
+    const siteLogo = brand ? null : webSettings?.site_logo;
     const footerText =
-        webSettings?.footer_text ||
-        'Platform berita dan artikel terkini, terpercaya, dan informatif untuk generasi digital Indonesia.';
+        brand?.description ??
+        (webSettings?.footer_text ||
+            'Platform berita dan artikel terkini, terpercaya, dan informatif untuk generasi digital Indonesia.');
 
     return (
         <footer className="border-t border-gray-800 bg-gray-900 text-gray-300">
@@ -83,16 +89,16 @@ export default function PublicFooter() {
                 <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
                     {/* Brand */}
                     <div className="lg:col-span-1 text-center md:text-left">
-                        <Link href="/" className="flex items-center justify-center md:justify-start gap-2">
-                            {webSettings?.site_logo ? (
+                        <Link href={brand?.href ?? '/'} className="flex items-center justify-center md:justify-start gap-2">
+                            {siteLogo ? (
                                 <img
-                                    src={webSettings.site_logo}
+                                    src={siteLogo}
                                     alt={siteName}
                                     className="h-8 w-auto object-contain"
                                 />
                             ) : (
-                                <div className="flex size-8 items-center justify-center rounded-md bg-amber-700 text-white">
-                                    <AppLogoIcon className="size-5 fill-current" />
+                                <div aria-hidden="true" className="flex size-8 items-center justify-center rounded-md bg-amber-700 font-black text-white">
+                                    {brand ? siteName.charAt(0) : <AppLogoIcon className="size-5 fill-current" />}
                                 </div>
                             )}
                             <span className="text-lg font-bold text-white">

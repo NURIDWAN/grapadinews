@@ -8,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import type { PaginatedResponse } from '@/types';
 import AdSlot, { type BannerItem } from '@/components/ad-slot';
 import { Hash } from 'lucide-react';
+import PublicCommunityCard from '@/components/public-community-card';
 
 interface PostCard {
     id: number;
@@ -169,6 +170,8 @@ export default function TagShow({
                     {/* Sidebar */}
                     <aside>
                         <div className="sticky top-20 space-y-6">
+                            <PublicCommunityCard />
+
                             {/* Ad: Sidebar */}
                             <AdSlot
                                 banners={sidebarBanners}

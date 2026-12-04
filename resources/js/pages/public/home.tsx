@@ -17,6 +17,9 @@ import MarketOverview from '@/components/market-overview';
 import MarketDashboard from '@/components/market-dashboard';
 import HorizontalArticleList from '@/components/horizontal-article-list';
 import FeaturedArticleGrid from '@/components/featured-article-grid';
+import PublicCommunityCard from '@/components/public-community-card';
+import HomeCommunityPosts from '@/components/home-community-posts';
+import type { CommunityPostPreview } from '@/types/community';
 
 interface PostCard {
     id: number;
@@ -61,6 +64,7 @@ interface Props {
     categoryPosts: CategorySection[];
     marketPosts: PostCard[];
     popularMarketPosts: PostCard[];
+    communityPosts: CommunityPostPreview[];
     belowNavbarBanners: BannerItem[];
     heroBelowBanners: BannerItem[];
     sidebarBanners: BannerItem[];
@@ -159,6 +163,7 @@ export default function Home({
     popupBanners,
     marketPosts,
     popularMarketPosts,
+    communityPosts,
 }: Props) {
     const { name } = usePage().props;
     const hero = featuredPosts[0];
@@ -344,6 +349,8 @@ export default function Home({
                         </section>
                     )}
 
+                    <HomeCommunityPosts posts={communityPosts} />
+
                     {/* Latest Articles + Trending Sidebar */}
                     <section className="w-full px-4 py-8">
                         <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
@@ -408,6 +415,8 @@ export default function Home({
                             {/* Trending Sidebar */}
                             <aside>
                                 <div className="sticky top-20 space-y-6">
+                                    <PublicCommunityCard />
+
                                     {/* Ad: Sidebar */}
                                     <AdSlot
                                         banners={sidebarBanners}

@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
-import { register } from '@/routes';
+
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -15,19 +15,32 @@ type Props = {
     status?: string;
     canResetPassword: boolean;
     canRegister: boolean;
+    portal?: 'author' | 'community' | 'admin';
 };
 
 export default function Login({
     status,
     canResetPassword,
     canRegister,
+    portal = 'community',
 }: Props) {
+    const title = portal === 'author'
+        ? 'Masuk sebagai penulis'
+        : portal === 'admin'
+          ? 'Masuk sebagai admin'
+          : 'Masuk ke Grapadi Circle';
+    const description = portal === 'author'
+        ? 'Masuk untuk mengelola dan mengirimkan artikel.'
+        : portal === 'admin'
+          ? 'Masuk ke dashboard administrasi GrapadiNews.'
+          : 'Masuk untuk bergabung dan berinteraksi di Community.';
+
     return (
         <AuthLayout
-            title="Log in to your account"
-            description="Enter your email and password below to log in"
+            title={title}
+            description={description}
         >
-            <Head title="Log in" />
+            <Head title={title} />
 
             <Form
                 {...store.form()}
@@ -118,7 +131,7 @@ export default function Login({
                                     Don't have an account?{' '}
                                 </span>
                                 <TextLink
-                                    href={register()}
+                                    href={portal === 'author' ? '/author/register' : '/community/register'}
                                     tabIndex={5}
                                     className="text-white"
                                 >

@@ -31,6 +31,7 @@ import SocialShare from '@/components/social-share';
 import SidebarTrending from '@/components/sidebar-trending';
 import SidebarPopular from '@/components/sidebar-popular';
 import { usePushNotification } from '@/hooks/use-push-notification';
+import PublicCommunityCard from '@/components/public-community-card';
 
 interface PostCard {
     id: number;
@@ -577,6 +578,8 @@ export default function PostShow({
                         {/* ===== RIGHT: Sidebar (sticky within this grid row) ===== */}
                         <aside className="hidden lg:block">
                             <div className="sticky top-20 space-y-6">
+                                <PublicCommunityCard />
+
                                 {/* Desktop TOC */}
                                 <TableOfContents
                                     htmlContent={post.body}

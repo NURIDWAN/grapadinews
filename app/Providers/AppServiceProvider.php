@@ -4,10 +4,12 @@ namespace App\Providers;
 
 use App\Models\Post;
 use App\Models\Setting;
+use App\Models\User;
 use App\Observers\PostObserver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -30,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         Post::observe(PostObserver::class);
+        Gate::define('access-editorial', fn (User $user): bool => $user->hasAnyRole(User::EDITORIAL_ROLES));
 
         // Share web settings with all blade views for favicon/SEO
         try {

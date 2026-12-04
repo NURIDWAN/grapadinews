@@ -6,16 +6,26 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
-import { login } from '@/routes';
+
 import { store } from '@/routes/register';
 
-export default function Register() {
+type Props = {
+    portal?: 'author' | 'community';
+};
+
+export default function Register({ portal = 'community' }: Props) {
+    const isAuthor = portal === 'author';
+    const title = isAuthor ? 'Daftar sebagai penulis' : 'Buat akun Community';
+    const description = isAuthor
+        ? 'Buat akun penulis untuk menulis dan mengirimkan artikel.'
+        : 'Buat akun untuk bergabung dengan Grapadi Circle.';
+
     return (
         <AuthLayout
-            title="Create an account"
-            description="Enter your details below to create your account"
+            title={title}
+            description={description}
         >
-            <Head title="Register" />
+            <Head title={title} />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -121,7 +131,7 @@ export default function Register() {
                                 Already have an account?{' '}
                             </span>
                             <TextLink
-                                href={login()}
+                                href={isAuthor ? '/author/login' : '/community/login'}
                                 tabIndex={6}
                                 className="text-white"
                             >

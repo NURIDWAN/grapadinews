@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Services\MembershipService;
+use App\Support\CommunityPresenter;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -48,11 +49,15 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user ? array_merge($user->toArray(), [
                     'roles' => $user->getRoleNames()->toArray(),
                     'permissions' => $user->getAllPermissions()->pluck('name')->toArray(),
+                    'can_access_editorial' => $user->can('access-editorial'),
                     'points' => $user->points ?? 0,
                     'membership_tier' => MembershipService::resolvedTier($user)->value,
                     'profile_photo_url' => $user->profile_photo ? asset('storage/'.$user->profile_photo) : null,
                 ]) : null,
             ],
+            ...($request->routeIs('home', 'article.show', 'category.show', 'tag.show') ? [
+                'viewerProfile' => fn (): ?array => $user ? CommunityPresenter::viewerProfile($user) : null,
+            ] : []),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
                 'success' => $request->session()->get('success'),
