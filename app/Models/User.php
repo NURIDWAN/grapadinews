@@ -18,6 +18,16 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, HasRoles, Notifiable, TwoFactorAuthenticatable;
 
+    public const MEMBER_ROLE = 'member';
+
+    public const AUTHOR_ROLE = 'author';
+
+    public const COMMUNITY_ROLE = self::MEMBER_ROLE;
+
+    public const EDITORIAL_ROLES = ['admin', self::AUTHOR_ROLE, 'editor', 'contributor'];
+
+    public const ACCOUNT_ROLES = ['admin', self::AUTHOR_ROLE, self::MEMBER_ROLE];
+
     /**
      * The attributes that are mass assignable.
      *
