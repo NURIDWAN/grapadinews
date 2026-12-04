@@ -141,7 +141,7 @@ class PublicPostController extends Controller
                 ->withCount(['likes', 'comments'])
                 ->latest()
                 ->latest('id')
-                ->limit(4)
+                ->limit(3)
                 ->get()
                 ->map(CommunityPresenter::postPreview(...)),
             'belowNavbarBanners' => Banner::forSlot(BannerPosition::HomeBelowNavbar),
